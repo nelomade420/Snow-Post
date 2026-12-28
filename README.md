@@ -10,7 +10,7 @@ The first screen keeps the quiet cover:
 - 雪中送信
 - 一站式品牌合作平台
 
-Use the two color circles to switch the deep blue and light blue themes. **進入平台** opens the first web version. The cover uses the 雪鎮郵局 post-office mark. The 胖墩（PenDuin） introduction shows 8-bit male and female penguins. The home page introduces 雪鎮郵局, 胖墩（PenDuin）, and 雪兒（Snowie）.
+Use the two color circles to switch the deep blue and light blue themes. **進入平台** opens the first web version. The cover uses the 雪鎮郵局 post-office mark. The 胖墩（PenDuin） introduction shows Game Boy Advance style male and female penguins. The home page introduces 雪鎮郵局, 胖墩（PenDuin）, and 雪兒（Snowie）. Register uses two identity buttons labeled 雪兒 and 商家.
 
 ## First web version
 

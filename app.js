@@ -144,6 +144,7 @@
     if (options.cover) {
       view.innerHTML = content + themeSwitch(false);
       bindTheme();
+      protectTerms(view);
       return;
     }
     view.innerHTML =
@@ -159,6 +160,7 @@
       '<footer class="site-footer"><a href="#/guide">使用說明</a><span>先用網頁。平台核實商家身分，不擔保包裹與商品。</span>' +
       '<button type="button" class="text-btn" data-action="reset">重設示範資料</button></footer>';
     bindTheme();
+    protectTerms(view);
   }
 
   function bindTheme() {
@@ -206,9 +208,9 @@
   }
 
   function pixelPenguin(kind) {
-    var file = kind === "female" ? "penduin-female-8bit.png" : "penduin-male-8bit.png";
+    var file = kind === "female" ? "penduin-female-gba.png" : "penduin-male-gba.png";
     var alt = kind === "female" ? "女胖墩" : "男胖墩";
-    return '<img class="pixel-penduin" src="' + file + '?v=marks" alt="' + alt + '" width="72" height="70">';
+    return '<img class="pixel-penduin" src="' + file + '?v=gba-role" alt="' + alt + '" width="72" height="73">';
   }
 
   function coverPage() {
@@ -226,6 +228,65 @@
 
   function keepName(text) {
     return '<span class="keep-name">' + text + "</span>";
+  }
+
+  function protectTerms(root) {
+    var terms = ["雪兒（Snowie）", "胖墩（PenDuin）", "雪鎮郵局", "商家", "胖墩", "雪兒"];
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        if (!node.nodeValue || !/[雪胖商]/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
+        var parent = node.parentElement;
+        if (!parent || parent.closest("script, style, textarea, code, .keep-name")) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      },
+    });
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (node) {
+      var rest = node.nodeValue;
+      var frag = document.createDocumentFragment();
+      var changed = false;
+      while (rest) {
+        var best = -1;
+        var bestTerm = "";
+        terms.forEach(function (term) {
+          var index = rest.indexOf(term);
+          if (index === -1) return;
+          if (best === -1 || index < best || (index === best && term.length > bestTerm.length)) {
+            best = index;
+            bestTerm = term;
+          }
+        });
+        if (best === -1) {
+          frag.appendChild(document.createTextNode(rest));
+          break;
+        }
+        changed = true;
+        if (best > 0) frag.appendChild(document.createTextNode(rest.slice(0, best)));
+        var span = document.createElement("span");
+        span.className = "keep-name";
+        span.textContent = bestTerm;
+        frag.appendChild(span);
+        rest = rest.slice(best + bestTerm.length);
+      }
+      if (changed) node.parentNode.replaceChild(frag, node);
+    });
+  }
+
+  function rolePicker(role) {
+    return (
+      '<fieldset class="role-pick"><legend>身分</legend>' +
+        '<div class="role-choices">' +
+          '<label class="role-btn"><input type="radio" name="role" value="snowie"' +
+            (role === "snowie" ? " checked" : "") +
+            '><span>雪兒</span></label>' +
+          '<label class="role-btn"><input type="radio" name="role" value="merchant"' +
+            (role === "merchant" ? " checked" : "") +
+            '><span>商家</span></label>' +
+        "</div></fieldset>"
+    );
   }
 
   function introSection() {
@@ -321,12 +382,7 @@
         "<h2>" + (mode === "login" ? "登入" : "註冊") + "</h2>" +
         "<p>同一電子郵件只綁一個身分。第一版使用電子郵件與密碼，不做社群一鍵登入。</p>" +
         '<form class="stack" data-form="' + mode + '">' +
-        (mode === "register"
-          ? '<fieldset><legend>身分</legend>' +
-            '<label class="inline"><input type="radio" name="role" value="snowie"' + (role === "snowie" ? " checked" : "") + "> Snowie</label>" +
-            '<label class="inline"><input type="radio" name="role" value="merchant"' + (role === "merchant" ? " checked" : "") + "> 商家</label>" +
-            "</fieldset>"
-          : "") +
+        (mode === "register" ? rolePicker(role) : "") +
         field("電子郵件", "email", "", "email", "required autocomplete='username'") +
         field("密碼", "password", "", "password", "required autocomplete='current-password'") +
         '<button class="btn" type="submit">' + (mode === "login" ? "登入" : "註冊") + "</button>" +

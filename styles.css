@@ -364,6 +364,7 @@ body.cover-mode .theme-switch {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
+  white-space: nowrap;
 }
 
 .top-actions {
@@ -532,7 +533,7 @@ body.cover-mode .theme-switch {
   gap: 0.35rem;
 }
 
-.stack input,
+.stack input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]),
 .stack textarea,
 .stack select {
   width: 100%;
@@ -545,10 +546,77 @@ body.cover-mode .theme-switch {
   font: inherit;
 }
 
-html[data-theme="deep"] .stack input,
+html[data-theme="deep"] .stack input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]),
 html[data-theme="deep"] .stack textarea,
 html[data-theme="deep"] .stack select {
   background: #12283f;
+}
+
+.stack input[type="radio"],
+.stack input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  min-height: 0;
+  flex: none;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.role-pick {
+  margin: 0;
+  padding: 0.75rem 0.8rem 0.85rem;
+  border: 1px solid var(--line);
+}
+
+.role-pick legend {
+  display: block;
+  padding: 0 0.25rem;
+}
+
+.role-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.stack .role-btn {
+  position: relative;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  min-width: 5.5rem;
+  min-height: 2.75rem;
+  padding: 0.45rem 1.1rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.role-btn input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+.role-btn span {
+  white-space: nowrap;
+}
+
+.role-btn:has(input:checked) {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.role-btn:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .stack textarea {
@@ -577,6 +645,7 @@ button.btn {
   text-decoration: none;
   cursor: pointer;
   touch-action: manipulation;
+  white-space: nowrap;
 }
 
 .btn.secondary,
