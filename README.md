@@ -16,4 +16,4 @@ Open `index.html` in a browser, or serve the folder:
 python3 -m http.server 8000
 ```
 
-Use the **介面** control at the bottom to switch between **深藍** (deep blue) and **淺藍** (light blue). The choice is remembered on the same device.
+Use the two color circles at the bottom to switch between deep blue and light blue. The choice is remembered on the same device.

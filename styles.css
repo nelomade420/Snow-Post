@@ -172,57 +172,37 @@ h1 {
   bottom: max(1.15rem, env(safe-area-inset-bottom));
   transform: translateX(-50%);
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 0.45rem;
-  width: max-content;
-  max-width: calc(100% - 1.5rem);
+  justify-content: center;
+  gap: 0.7rem;
 }
 
-.theme-label {
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: 0.8rem;
-  letter-spacing: 0.28em;
-  padding-left: 0.28em;
-}
-
-.theme-options {
-  display: flex;
-  gap: 0.35rem;
-  padding: 0.28rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--switch-bg);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-
-.theme-options button {
+.theme-dot {
   appearance: none;
-  min-width: 4.6rem;
-  min-height: 2.75rem;
-  padding: 0.55rem 1.05rem;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ink);
-  font-family: var(--font-zh);
-  font-size: 0.95rem;
-  letter-spacing: 0.16em;
-  padding-left: calc(1.05rem + 0.16em);
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(28, 51, 72, 0.35);
   cursor: pointer;
   touch-action: manipulation;
 }
 
-.theme-options button[aria-pressed="true"] {
-  background: var(--switch-active);
-  color: var(--switch-active-ink);
+.theme-dot-deep {
+  background: #0d2138;
 }
 
-.theme-options button:focus-visible {
+.theme-dot-light {
+  background: #d7e6f2;
+}
+
+.theme-dot[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink);
+}
+
+.theme-dot:focus-visible {
   outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 @media (max-width: 380px) {
