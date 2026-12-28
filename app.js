@@ -179,10 +179,42 @@
     return '<label>' + esc(label) + '<input name="' + name + '" type="' + type + '" value="' + esc(value) + '" ' + extra + "></label>";
   }
 
+  function postLogo() {
+    return (
+      '<svg class="post-logo" viewBox="0 0 96 96" role="img" aria-label="雪鎮郵局">' +
+        '<circle cx="48" cy="48" r="44.5" fill="none" stroke="currentColor" stroke-width="1.4"/>' +
+        '<g fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M22 46.5 48 26.5 74 46.5"/>' +
+          '<path d="M28.5 44.2 48 29.6 67.5 44.2"/>' +
+          '<path d="M27 46.5h42v24.5H27z"/>' +
+          '<path d="M42.5 71V57.5h11V71"/>' +
+          '<path d="M33.5 53.5h8v7h-8z"/>' +
+          '<path d="M54.5 53.5h8v7h-8z"/>' +
+          '<path d="M48 39.2v4.2"/>' +
+          '<path d="M45.6 41.3h4.8"/>' +
+        "</g>" +
+        '<g fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round">' +
+          '<path d="M48 18.2v6.4"/>' +
+          '<path d="M45.2 21.4h5.6"/>' +
+          '<path d="M48 18.2 46.4 20"/>' +
+          '<path d="M48 18.2 49.6 20"/>' +
+          '<path d="M48 24.6 46.4 22.8"/>' +
+          '<path d="M48 24.6 49.6 22.8"/>' +
+        "</g>" +
+      "</svg>"
+    );
+  }
+
+  function pixelPenguin(kind) {
+    var file = kind === "female" ? "penduin-female-8bit.png" : "penduin-male-8bit.png";
+    var alt = kind === "female" ? "女胖墩" : "男胖墩";
+    return '<img class="pixel-penduin" src="' + file + '?v=marks" alt="' + alt + '" width="72" height="70">';
+  }
+
   function coverPage() {
     shell(
       '<main class="cover">' +
-        '<div class="mark">' + penguin("stamp", "cover") + "</div>" +
+        '<div class="mark">' + postLogo() + "</div>" +
         "<h1>Snow Post</h1>" +
         '<p class="zh-title">雪中送信</p>' +
         '<p class="tagline">一站式品牌合作平台</p>' +
@@ -210,7 +242,7 @@
             "們策劃「蓋印征服世界」大計的秘密基地。所有通往世界各地的邀請與任務，都從這裡寄出。</p>" +
         "</article>" +
         '<article class="intro-card intro-penduin">' +
-          penguin("stamp", "note") +
+          '<div class="pixel-pair">' + pixelPenguin("male") + pixelPenguin("female") + "</div>" +
           "<div>" +
             '<p class="inner-label">郵差</p>' +
             "<h3>" + keepName("胖墩（PenDuin）") + "</h3>" +
@@ -219,7 +251,7 @@
           "</div>" +
         "</article>" +
         '<article class="intro-card intro-penduin">' +
-          penguin("bow", "note") +
+          '<div class="intro-figure" aria-hidden="true"></div>' +
           "<div>" +
             '<p class="inner-label">創作者</p>' +
             "<h3>" + keepName("雪兒（Snowie）") + "</h3>" +

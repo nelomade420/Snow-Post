@@ -152,10 +152,16 @@ html[data-theme="deep"] .paper {
 }
 
 .mark img,
-.penguin {
+.penguin,
+.post-logo {
   display: block;
   height: auto;
   object-fit: contain;
+}
+
+.post-logo {
+  width: clamp(5.6rem, 22vw, 7.2rem);
+  color: var(--ink);
 }
 
 .penguin-cover {
@@ -476,10 +482,29 @@ body.cover-mode .theme-switch {
   gap: 0.8rem;
 }
 
-.intro-penduin .penguin {
+.intro-penduin .penguin,
+.intro-figure {
   width: 3.6rem;
   flex: none;
   margin-top: 0.15rem;
+}
+
+.pixel-pair {
+  display: flex;
+  gap: 0.25rem;
+  flex: none;
+}
+
+.pixel-penduin {
+  display: block;
+  width: 3.5rem;
+  height: auto;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.intro-figure {
+  min-height: 3.6rem;
 }
 
 .quiet {
