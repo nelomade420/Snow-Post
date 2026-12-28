@@ -179,30 +179,49 @@ h1 {
 
 .theme-dot {
   appearance: none;
+  position: relative;
   width: 2.75rem;
   height: 2.75rem;
   padding: 0;
+  border: 0;
   border-radius: 50%;
-  border: 1px solid rgba(28, 51, 72, 0.35);
+  background: transparent;
   cursor: pointer;
   touch-action: manipulation;
 }
 
-.theme-dot-deep {
+.theme-dot::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.375rem;
+  height: 1.375rem;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid rgba(28, 51, 72, 0.35);
+  box-sizing: border-box;
+}
+
+.theme-dot-deep::before {
   background: #0d2138;
 }
 
-.theme-dot-light {
+.theme-dot-light::before {
   background: #d7e6f2;
 }
 
-.theme-dot[aria-pressed="true"] {
-  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink);
+.theme-dot[aria-pressed="true"]::before {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--ink);
 }
 
 .theme-dot:focus-visible {
+  outline: none;
+}
+
+.theme-dot:focus-visible::before {
   outline: 2px solid var(--focus);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
 @media (max-width: 380px) {
