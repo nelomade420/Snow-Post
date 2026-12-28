@@ -96,12 +96,10 @@
 
   function themeSwitch(compact) {
     return (
-      '<div class="theme-switch' + (compact ? " compact" : "") + '" aria-label="介面選擇">' +
-      (compact ? "" : '<p class="theme-label">介面</p>') +
-      '<div class="theme-options" role="group" aria-label="背景">' +
-      '<button type="button" data-set-theme="deep">深藍</button>' +
-      '<button type="button" data-set-theme="light">淺藍</button>' +
-      "</div></div>"
+      '<div class="theme-switch' + (compact ? " compact" : "") + '" role="group" aria-label="介面顏色">' +
+      '<button type="button" class="theme-dot theme-dot-deep" data-set-theme="deep" aria-label="深藍" aria-pressed="false"></button>' +
+      '<button type="button" class="theme-dot theme-dot-light" data-set-theme="light" aria-label="淺藍" aria-pressed="true"></button>' +
+      "</div>"
     );
   }
 
