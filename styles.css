@@ -127,13 +127,13 @@ html[data-theme="deep"] .paper {
 .mark {
   display: flex;
   justify-content: center;
-  margin: 0 0 1.75rem;
+  margin: 0 0 1.1rem;
   color: var(--ink);
 }
 
-.mark svg {
+.mark img {
   display: block;
-  width: clamp(4.5rem, 16vw, 5.5rem);
+  width: clamp(6.4rem, 28vw, 8.2rem);
   height: auto;
 }
 
