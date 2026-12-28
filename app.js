@@ -210,7 +210,8 @@
   function pixelPenguin(kind) {
     var file = kind === "female" ? "penduin-female-gba.png" : "penduin-male-gba.png";
     var alt = kind === "female" ? "女胖墩" : "男胖墩";
-    return '<img class="pixel-penduin" src="' + file + '?v=gba-role" alt="' + alt + '" width="72" height="73">';
+    var size = kind === "female" ? ' width="228" height="264"' : ' width="228" height="246"';
+    return '<img class="pixel-penduin" src="' + file + '?v=gba-pixel" alt="' + alt + '"' + size + ">";
   }
 
   function coverPage() {

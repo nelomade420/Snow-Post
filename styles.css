@@ -498,10 +498,11 @@ body.cover-mode .theme-switch {
 
 .pixel-penduin {
   display: block;
-  width: 3.5rem;
+  width: 4.75rem;
   height: auto;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+  image-rendering: -moz-crisp-edges;
 }
 
 .intro-figure {
