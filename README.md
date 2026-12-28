@@ -10,7 +10,7 @@ The first screen keeps the quiet cover:
 - 雪中送信
 - 一站式品牌合作平台
 
-Use the two color circles to switch the deep blue and light blue themes. **進入平台** opens the first web version.
+Use the two color circles to switch the deep blue and light blue themes. **進入平台** opens the first web version. The cover and platform use the PenDuin mascot, 胖墩.
 
 ## First web version
 

@@ -81,17 +81,17 @@
     return '<p class="sample-banner">示範資料：帳號與合作紀錄只存在這台裝置的瀏覽器，不是正式上線資料。可用「重設示範資料」還原。</p>';
   }
 
-  function penguin() {
+  function penguin(kind, size) {
+    var file = kind === "bow" ? "penduin-bow.png" : "penduin-stamp.png";
+    var cls = "penguin" + (size ? " penguin-" + size : "");
+    var alt = size === "avatar" || size === "cover" ? "預設胖墩 PenDuin" : "";
     return (
-      '<span class="penguin" aria-hidden="true" title="預設胖墩">' +
-      '<svg viewBox="0 0 48 48" width="40" height="40">' +
-      '<ellipse cx="24" cy="28" rx="13" ry="15" fill="currentColor" opacity=".9"/>' +
-      '<circle cx="24" cy="16" r="9" fill="currentColor"/>' +
-      '<circle cx="20.5" cy="15.5" r="1.3" fill="var(--bg)"/>' +
-      '<circle cx="27.5" cy="15.5" r="1.3" fill="var(--bg)"/>' +
-      '<path d="M22 19.5c1.2 1.2 2.8 1.2 4 0" fill="none" stroke="var(--bg)" stroke-width="1.2"/>' +
-      "</svg></span>"
+      '<img class="' + cls + '" src="' + file + '?v=penduin" alt="' + alt + '" width="96" height="92">'
     );
+  }
+
+  function emptyState(text) {
+    return '<div class="empty-state">' + penguin("stamp", "empty") + "<p>" + text + "</p></div>";
   }
 
   function themeSwitch(compact) {
@@ -148,7 +148,7 @@
     }
     view.innerHTML =
       '<header class="topbar">' +
-      '<a class="brand" href="#/">Snow Post</a>' +
+      '<a class="brand" href="#/">' + penguin("stamp", "brand") + "<span>Snow Post</span></a>" +
       '<nav class="topnav">' + navFor(user) + "</nav>" +
       '<div class="top-actions">' +
       themeSwitch(true) +
@@ -182,9 +182,7 @@
   function coverPage() {
     shell(
       '<main class="cover">' +
-        '<div class="mark" aria-hidden="true">' +
-        document.getElementById("mark-template").innerHTML +
-        "</div>" +
+        '<div class="mark">' + penguin("stamp", "cover") + "</div>" +
         "<h1>Snow Post</h1>" +
         '<p class="zh-title">雪中送信</p>' +
         '<p class="tagline">一站式品牌合作平台</p>' +
@@ -200,7 +198,8 @@
       "<h2>合作怎麼進行</h2>" +
         "<p>Snowie 可以接受已核實商家私下發出的贈品、贊助與合作邀請，並在期限內完成。商家通過員工核實後，才能邀請 Snowie。活動不公開報名。</p>" +
         "<p>能發出邀請的商家都經過員工查看。這個標記只代表身分經過核對，不代表平台保證贈品品質或寄達。</p>" +
-        '<p class="quiet">品牌來自冰企雪鎮。每位 Snowie 目前使用同一套預設胖墩，也就是 PenDuin。工作頁以邀請、期限與核實為主。</p>' +
+        '<div class="mascot-note">' + penguin("bow", "note") +
+        '<p class="quiet">品牌來自冰企雪鎮。每位 Snowie 目前使用同一套預設胖墩，也就是 PenDuin。工作頁以邀請、期限與核實為主。</p></div>' +
         '<div class="entry-row">' +
         '<a class="btn" href="#/register?role=snowie">我是 Snowie</a>' +
         '<a class="btn" href="#/register?role=merchant">我是商家</a>' +
@@ -239,7 +238,8 @@
     var params = new URLSearchParams(location.hash.split("?")[1] || "");
     var role = params.get("role") === "merchant" ? "merchant" : "snowie";
     shell(
-      "<h2>" + (mode === "login" ? "登入" : "註冊") + "</h2>" +
+      '<div class="page-mascot">' + penguin(role === "merchant" ? "stamp" : "bow", "page") + "</div>" +
+        "<h2>" + (mode === "login" ? "登入" : "註冊") + "</h2>" +
         "<p>同一電子郵件只綁一個身分。第一版使用電子郵件與密碼，不做社群一鍵登入。</p>" +
         '<form class="stack" data-form="' + mode + '">' +
         (mode === "register"
@@ -278,11 +278,11 @@
       return null;
     }
     if (user.paused && user.role !== "staff") {
-      shell("<h2>帳號已暫停</h2><p>請等候員工查看。示範資料可請員工帳號恢復。</p>");
+      shell("<h2>帳號已暫停</h2>" + emptyState("請等候員工查看。示範資料可請員工帳號恢復。"));
       return null;
     }
     if (role && user.role !== role) {
-      shell("<h2>沒有這一頁的權限</h2><p>請使用對應身分登入。</p>");
+      shell("<h2>沒有這一頁的權限</h2>" + emptyState("請使用對應身分登入。"));
       return null;
     }
     return user;
@@ -293,7 +293,8 @@
     if (!user) return;
     var p = SnowStore.profileOf(user.id);
     shell(
-      "<h2>Snowie 建檔</h2>" +
+      '<div class="page-mascot">' + penguin("bow", "page") + "</div>" +
+        "<h2>Snowie 建檔</h2>" +
         "<p>Instagram 必須是公開帳。送出後由員工抽查帳名與頁面是否相符。追蹤人數為自填，未經平台即時同步。合作領域可選填。</p>" +
         (p.reviewNote ? '<p class="flash">' + esc(p.reviewNote) + "</p>" : "") +
         '<form class="stack" data-form="snowie-profile">' +
@@ -318,7 +319,7 @@
     var brands = SnowStore.recentBrands(user.id);
     shell(
       "<h2>我的檔案</h2>" +
-        '<div class="profile-head">' + penguin() + "<div><strong>" + esc(p.nickname) + "</strong><p>預設胖墩 · PenDuin</p></div></div>" +
+        '<div class="profile-head">' + penguin("bow", "avatar") + "<div><strong>" + esc(p.nickname) + "</strong><p>預設胖墩 · PenDuin</p></div></div>" +
         "<p>狀態：" + esc(reviewStatus[p.reviewStatus] || p.reviewStatus) + " · 合作：" + (p.collabStatus === "open" ? "可接案" : "暫停") + "</p>" +
         "<p>帳號 " + esc(p.handle) + " · Instagram @" + esc(p.instagram) + "</p>" +
         "<p>追蹤人數 " + esc(p.followers) + "（自填，未經平台即時同步）</p>" +
@@ -334,7 +335,7 @@
     if (!user) return;
     var p = SnowStore.profileOf(user.id);
     if (!SnowStore.profileComplete(p)) {
-      shell("<h2>邀請匣</h2><p>建檔完成前不能收邀請。缺一項資料就不能看到邀請內容。</p><p><a href='#/snowie/setup'>前往建檔</a></p>");
+      shell("<h2>邀請匣</h2>" + emptyState("建檔完成前不能收邀請。缺一項資料就不能看到邀請內容。") + "<p><a href='#/snowie/setup'>前往建檔</a></p>");
       return;
     }
     var invites = SnowStore.visibleInvitesForSnowie(user.id);
@@ -344,7 +345,7 @@
         (p.reviewStatus !== "approved" ? "<p>檔案仍在審核或未通過。你可以閱讀邀請，但不能接受。</p>" : "") +
         (invites.length
           ? invites.map(inviteCard).join("")
-          : "<p>目前沒有邀請。</p>")
+          : emptyState("目前沒有邀請。"))
     );
   }
 
@@ -364,7 +365,7 @@
     if (!user) return;
     var invite = SnowStore.visibleInvitesForSnowie(user.id).find(function (item) { return item.id === id; });
     if (!invite) {
-      shell("<h2>邀請</h2><p>找不到這封邀請，或你還沒完成建檔。</p>");
+      shell("<h2>邀請</h2>" + emptyState("找不到這封邀請，或你還沒完成建檔。"));
       return;
     }
     SnowStore.markInviteRead(id);
@@ -422,7 +423,7 @@
               : "") +
             "</article>"
           );
-        }).join("") : "<p>還沒有已接受的合作。</p>")
+        }).join("") : emptyState("還沒有已接受的合作。"))
     );
   }
 
@@ -492,7 +493,7 @@
           ? items.map(function (item) {
               return '<article class="card"><p>' + esc(item.text) + '</p><p><a href="' + esc(item.href) + '">查看</a></p></article>';
             }).join("")
-          : "<p>沒有通知。</p>")
+          : emptyState("沒有通知。"))
     );
   }
 
@@ -501,7 +502,8 @@
     if (!user) return;
     var m = SnowStore.merchantOf(user.id);
     shell(
-      "<h2>商家核實</h2>" +
+      '<div class="page-mascot">' + penguin("stamp", "page") + "</div>" +
+        "<h2>商家核實</h2>" +
         "<p>狀態：" + esc(merchantStatus[m.status] || m.status) + "</p>" +
         (m.reason ? "<p>原因：" + esc(m.reason) + "</p>" : "") +
         "<p>通過後才能邀請、私訊，並被視為可合作商家。核實不代表平台保證贈品。</p>" +
@@ -520,7 +522,7 @@
     if (!user) return;
     var m = SnowStore.merchantOf(user.id);
     if (m.status !== "approved") {
-      shell("<h2>商家工作台</h2><p>核實通過後，工作台才會打開。審核中可以準備活動草稿。</p><p><a href='#/merchant/verify'>前往核實</a> · <a href='#/merchant/campaigns/new'>準備活動草稿</a></p>");
+      shell("<h2>商家工作台</h2>" + emptyState("核實通過後，工作台才會打開。審核中可以準備活動草稿。") + "<p><a href='#/merchant/verify'>前往核實</a> · <a href='#/merchant/campaigns/new'>準備活動草稿</a></p>");
       return;
     }
     var campaigns = SnowStore.data().campaigns.filter(function (c) { return c.merchantId === user.id; });
@@ -529,7 +531,8 @@
     });
     var waiting = SnowStore.data().collabs.filter(function (c) { return c.merchantId === user.id && c.status === "submitted"; });
     shell(
-      "<h2>商家工作台</h2>" +
+      '<div class="page-mascot">' + penguin("stamp", "page") + "</div>" +
+        "<h2>商家工作台</h2>" +
         "<p>贈品活動與邀請維持免費。平台不代管庫存、不代寄包裹。</p>" +
         '<p><a class="btn" href="#/merchant/campaigns/new">建立活動</a></p>' +
         "<h3>進行中活動</h3>" +
@@ -549,7 +552,7 @@
             field("退回原因", "note", "", "text", "required") +
             '<button class="btn secondary" type="submit">退回並說明還缺什麼</button></form></article>'
           );
-        }).join("") : "<p>沒有待確認的完成說明。</p>")
+        }).join("") : emptyState("沒有待確認的完成說明。"))
     );
   }
 
@@ -558,7 +561,7 @@
     if (!user) return;
     var campaign = id ? SnowStore.campaignOf(id) : null;
     if (campaign && campaign.merchantId !== user.id) {
-      shell("<h2>活動</h2><p>找不到這檔活動。</p>");
+      shell("<h2>活動</h2>" + emptyState("找不到這檔活動。"));
       return;
     }
     campaign = campaign || {
@@ -593,7 +596,7 @@
     if (!user) return;
     var campaign = SnowStore.campaignOf(id);
     if (!campaign) {
-      shell("<h2>活動</h2><p>找不到這檔活動。</p>");
+      shell("<h2>活動</h2>" + emptyState("找不到這檔活動。"));
       return;
     }
     if (user.role === "snowie") {
@@ -638,7 +641,7 @@
               : "") +
             "</article>"
           );
-        }).join("") : "<p>還沒有邀請。</p>")
+        }).join("") : emptyState("還沒有邀請。"))
     );
   }
 
@@ -660,7 +663,7 @@
         (error ? '<p class="flash">' + esc(error) + "</p>" : "") +
         results.map(function (profile) {
           return (
-            '<article class="card"><div class="profile-head">' + penguin() +
+            '<article class="card"><div class="profile-head">' + penguin("bow", "avatar") +
             "<div><strong>" + esc(profile.nickname) + "</strong><p>@" + esc(profile.instagram) + " · 預設胖墩</p></div></div>" +
             "<p>追蹤人數 " + esc(profile.followers) + "（自填，未經平台即時同步）</p>" +
             "<p>" + esc(profile.bio) + "</p>" +
@@ -742,7 +745,7 @@
             m.note,
             "狀態 " + (merchantStatus[m.status] || m.status),
           ]);
-        }).join("") : "<p>沒有待審商家。</p>") +
+        }).join("") : emptyState("沒有待審商家。")) +
         "<h3>Snowie 抽查</h3>" +
         (profiles.length ? profiles.map(function (p) {
           return reviewCard("snowie", p.userId, p.nickname || p.handle, [
@@ -751,7 +754,7 @@
             p.bio,
             "狀態 " + (reviewStatus[p.reviewStatus] || p.reviewStatus),
           ]);
-        }).join("") : "<p>沒有待抽查的 Snowie。</p>")
+        }).join("") : emptyState("沒有待抽查的 Snowie。"))
     );
   }
 
@@ -841,7 +844,7 @@
     if (path === "/staff/accounts") return staffAccounts();
     if (path === "/staff/campaigns") return staffCampaigns();
     if (path === "/notifications") return notificationsPage();
-    shell("<h2>找不到這一頁</h2><p><a href='#/home'>回首頁</a></p>");
+    shell("<h2>找不到這一頁</h2>" + emptyState("這一頁不存在。") + "<p><a href='#/home'>回首頁</a></p>");
   }
 
   function formData(form) {
