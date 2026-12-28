@@ -394,9 +394,92 @@ body.cover-mode .theme-switch {
   letter-spacing: 0.04em;
 }
 
+.page h2 {
+  margin: 1.6rem 0 0.55rem;
+  font-size: clamp(1.2rem, 3.4vw, 1.4rem);
+}
+
+.page h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.12rem;
+}
+
 .page p,
 .page li {
   line-height: 1.7;
+}
+
+.keep-name {
+  white-space: nowrap;
+}
+
+.intro {
+  margin: 0 0 1.4rem;
+}
+
+.outer-label {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  line-height: 1.4;
+}
+
+.inner-label {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+}
+
+.page .intro-title {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-zh);
+  font-size: clamp(1.7rem, 5.2vw, 2.2rem);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  line-height: 1.25;
+}
+
+.intro-sub {
+  margin: 0.45rem 0 1.1rem;
+  color: var(--ink-soft);
+  font-size: 1.02rem;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+}
+
+.intro-card {
+  margin: 0 0 0.9rem;
+  padding: 1rem 1rem 1.05rem;
+  border-top: 1px solid var(--line);
+}
+
+.intro-card h3 {
+  margin: 0.28rem 0 0.45rem;
+  font-size: clamp(1.18rem, 3.6vw, 1.38rem);
+  letter-spacing: 0.06em;
+}
+
+.intro-card p:last-child {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.85;
+}
+
+.intro-penduin {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+}
+
+.intro-penduin .penguin {
+  width: 3.6rem;
+  flex: none;
+  margin-top: 0.15rem;
 }
 
 .quiet {

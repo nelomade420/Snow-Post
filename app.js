@@ -192,14 +192,61 @@
     );
   }
 
+  function keepName(text) {
+    return '<span class="keep-name">' + text + "</span>";
+  }
+
+  function introSection() {
+    return (
+      '<section class="intro" aria-labelledby="intro-title">' +
+        '<p class="outer-label">品牌介紹</p>' +
+        '<h2 id="intro-title" class="intro-title">雪中送信</h2>' +
+        '<p class="intro-sub">一站式品牌合作平台</p>' +
+        '<article class="intro-card">' +
+          '<p class="inner-label">據點</p>' +
+          "<h3>" + keepName("雪鎮郵局") + "</h3>" +
+          "<p>藏在白雪紛飛之處的神秘據點。表面上是一座溫暖的小郵局，暗地裡卻是" +
+            keepName("胖墩") +
+            "們策劃「蓋印征服世界」大計的秘密基地。所有通往世界各地的邀請與任務，都從這裡寄出。</p>" +
+        "</article>" +
+        '<article class="intro-card intro-penduin">' +
+          penguin("stamp", "note") +
+          "<div>" +
+            '<p class="inner-label">郵差</p>' +
+            "<h3>" + keepName("胖墩（PenDuin）") + "</h3>" +
+            "<p>住在" + keepName("雪鎮郵局") +
+              "裡的邪惡小企鵝，愛臭美，又野心勃勃。牠們圓滾滾的，總是掛著無害的微笑，斜背著迷你郵差包，小翅膀裡緊握一枚小印章。牠們一心想把自己的印記蓋滿全球，成為稱霸世界的大老大。</p>" +
+          "</div>" +
+        "</article>" +
+        '<article class="intro-card intro-penduin">' +
+          penguin("bow", "note") +
+          "<div>" +
+            '<p class="inner-label">創作者</p>' +
+            "<h3>" + keepName("雪兒（Snowie）") + "</h3>" +
+            "<p>來到" + keepName("雪鎮郵局") +
+              "的創作者，也是" + keepName("胖墩") +
+              "最親密的共謀伙伴。每一位" + keepName("雪兒（Snowie）") +
+              "都會擁有一隻專屬的" + keepName("胖墩") +
+              "，陪著牠把喜歡的事物與影響力散播到世界各地，蓋下更多印章。將來還能親手幫牠換上各式裝扮，打造獨一無二的造型。</p>" +
+          "</div>" +
+        "</article>" +
+      "</section>"
+    );
+  }
+
   function homePage() {
     var user = SnowStore.currentUser();
     shell(
-      "<h2>合作怎麼進行</h2>" +
-        "<p>Snowie 可以接受已核實商家私下發出的贈品、贊助與合作邀請，並在期限內完成。商家通過員工核實後，才能邀請 Snowie。活動不公開報名。</p>" +
+      introSection() +
+        "<h2>合作怎麼進行</h2>" +
+        "<p>" + keepName("雪兒（Snowie）") +
+          "可以接受已核實商家私下發出的贈品、贊助與合作邀請，並在期限內完成。商家通過員工核實後，才能邀請" +
+          keepName("雪兒（Snowie）") +
+          "。活動不公開報名。</p>" +
         "<p>能發出邀請的商家都經過員工查看。這個標記只代表身分經過核對，不代表平台保證贈品品質或寄達。</p>" +
-        '<div class="mascot-note">' + penguin("bow", "note") +
-        '<p class="quiet">品牌來自冰企雪鎮。每位 Snowie 目前使用同一套預設胖墩，也就是 PenDuin。工作頁以邀請、期限與核實為主。</p></div>' +
+        '<p class="quiet">每位' + keepName("雪兒（Snowie）") +
+          "目前使用同一套預設" + keepName("胖墩（PenDuin）") +
+          "。工作頁以邀請、期限與核實為主。</p>" +
         '<div class="entry-row">' +
         '<a class="btn" href="#/register?role=snowie">我是 Snowie</a>' +
         '<a class="btn" href="#/register?role=merchant">我是商家</a>' +
