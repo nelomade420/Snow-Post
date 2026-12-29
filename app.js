@@ -103,37 +103,65 @@
     );
   }
 
-  function navFor(user) {
+  function menuLinks(user) {
+    var links = [
+      ["#/home", "首頁"],
+      ["#/giveaways", "冰原選物"],
+    ];
     if (!user) {
-      return (
-        '<a href="#/login">登入</a>' +
-        '<a href="#/register">註冊</a>' +
-        '<a href="#/guide">使用說明</a>'
+      links.push(["#/login", "登入"], ["#/register", "註冊"]);
+    } else if (user.role === "snowie") {
+      links.push(
+        ["#/snowie/invites", "邀請匣"],
+        ["#/snowie/collabs", "我的合作"],
+        ["#/snowie/messages", "私訊"],
+        ["#/snowie/notifications", "通知"],
+        ["#/snowie/profile", "我的檔案"]
+      );
+    } else if (user.role === "merchant") {
+      links.push(
+        ["#/merchant/desk", "工作台"],
+        ["#/merchant/verify", "核實"],
+        ["#/merchant/find", "找 Snowie"],
+        ["#/merchant/messages", "私訊"],
+        ["#/merchant/profile", "商家檔案"]
+      );
+    } else {
+      links.push(
+        ["#/staff/queue", "審核佇列"],
+        ["#/staff/accounts", "帳號與檢舉"],
+        ["#/staff/campaigns", "活動抽查"]
       );
     }
-    if (user.role === "snowie") {
-      return (
-        '<a href="#/snowie/invites">邀請匣</a>' +
-        '<a href="#/snowie/collabs">我的合作</a>' +
-        '<a href="#/snowie/messages">私訊</a>' +
-        '<a href="#/snowie/notifications">通知</a>' +
-        '<a href="#/snowie/profile">我的檔案</a>'
-      );
-    }
-    if (user.role === "merchant") {
-      return (
-        '<a href="#/merchant/desk">工作台</a>' +
-        '<a href="#/merchant/verify">核實</a>' +
-        '<a href="#/merchant/find">找 Snowie</a>' +
-        '<a href="#/merchant/messages">私訊</a>' +
-        '<a href="#/merchant/profile">商家檔案</a>'
-      );
-    }
+    links.push(["#/guide", "使用說明"], ["#/contact", "聯絡我們"]);
+    return links;
+  }
+
+  function siteHeader(user) {
+    var items = menuLinks(user).map(function (item) {
+      return '<a href="' + item[0] + '">' + item[1] + "</a>";
+    }).join("");
+    if (user) items += '<button type="button" class="menu-logout" data-action="logout">登出</button>';
     return (
-      '<a href="#/staff/queue">審核佇列</a>' +
-      '<a href="#/staff/accounts">帳號與檢舉</a>' +
-      '<a href="#/staff/campaigns">活動抽查</a>'
+      '<header class="topbar">' +
+        '<a class="brand" href="#/home">' + postLogo() + "<span>SNOWPOST</span></a>" +
+        '<div class="top-actions">' +
+          themeSwitch(true) +
+          '<div class="menu-wrap">' +
+            '<button type="button" class="menu-btn" data-action="toggle-menu" aria-expanded="false" aria-controls="site-menu" aria-label="選單">' +
+              "<span></span><span></span><span></span>" +
+            "</button>" +
+            '<nav id="site-menu" class="menu-panel" hidden>' + items + "</nav>" +
+          "</div>" +
+        "</div>" +
+      "</header>"
     );
+  }
+
+  function merchantLink(merchant) {
+    if (!merchant || !merchant.brandName) return "";
+    if (!SnowStore.merchantVerified(merchant.userId)) return esc(merchant.brandName);
+    return '<a href="#/shops/' + esc(merchant.userId) + '">' + esc(merchant.brandName) + "</a>";
   }
 
   function shell(content, options) {
@@ -148,13 +176,7 @@
       return;
     }
     view.innerHTML =
-      '<header class="topbar">' +
-      '<a class="brand" href="#/">' + penguin("stamp", "brand") + "<span>Snow Post</span></a>" +
-      '<nav class="topnav">' + navFor(user) + "</nav>" +
-      '<div class="top-actions">' +
-      themeSwitch(true) +
-      (user ? '<button type="button" class="text-btn" data-action="logout">登出</button>' : "") +
-      "</div></header>" +
+      siteHeader(user) +
       sampleBanner() +
       '<main class="page">' + flashHtml() + content + "</main>" +
       '<footer class="site-footer"><a href="#/guide">使用說明</a><span>先用網頁。平台核實商家身分，不擔保包裹與商品。</span>' +
@@ -207,11 +229,10 @@
     );
   }
 
-  function pixelPenguin(kind) {
-    var file = kind === "female" ? "penduin-female-gba.png" : "penduin-male-gba.png";
+  function illustratedPenguin(kind) {
+    var file = kind === "female" ? "penduin-bow.png" : "penduin-stamp.png";
     var alt = kind === "female" ? "女胖墩" : "男胖墩";
-    var size = kind === "female" ? ' width="228" height="264"' : ' width="228" height="246"';
-    return '<img class="pixel-penduin" src="' + file + '?v=gba-pixel" alt="' + alt + '"' + size + ">";
+    return '<img class="penduin-art" src="' + file + '?v=nav-giveaway" alt="' + alt + '" width="96" height="92">';
   }
 
   function coverPage() {
@@ -232,7 +253,7 @@
   }
 
   function protectTerms(root) {
-    var terms = ["雪兒（Snowie）", "胖墩（PenDuin）", "雪鎮郵局", "商家", "胖墩", "雪兒"];
+    var terms = ["雪兒（Snowie）", "胖墩（PenDuin）", "雪鎮郵局", "冰原選物", "霜岸衣選", "商家", "胖墩", "雪兒"];
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode: function (node) {
         if (!node.nodeValue || !/[雪胖商]/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
@@ -303,26 +324,21 @@
             keepName("胖墩") +
             "們策劃「蓋印征服世界」大計的秘密基地。所有通往世界各地的邀請與任務，都從這裡寄出。</p>" +
         "</article>" +
-        '<article class="intro-card intro-penduin">' +
-          '<div class="pixel-pair">' + pixelPenguin("male") + pixelPenguin("female") + "</div>" +
-          "<div>" +
-            '<p class="inner-label">郵差</p>' +
-            "<h3>" + keepName("胖墩（PenDuin）") + "</h3>" +
-            "<p>住在" + keepName("雪鎮郵局") +
-              "裡的邪惡小企鵝，愛臭美，又野心勃勃。牠們圓滾滾的，總是掛著無害的微笑，斜背著迷你郵差包，小翅膀裡緊握一枚小印章。牠們一心想把自己的印記蓋滿全球，成為稱霸世界的大老大。</p>" +
-          "</div>" +
+        '<article class="intro-card">' +
+          '<p class="inner-label">郵差</p>' +
+          "<h3>" + keepName("胖墩（PenDuin）") + "</h3>" +
+          '<div class="penduin-pair">' + illustratedPenguin("male") + illustratedPenguin("female") + "</div>" +
+          "<p>住在" + keepName("雪鎮郵局") +
+            "裡的邪惡小企鵝，愛臭美，又野心勃勃。牠們圓滾滾的，總是掛著無害的微笑，斜背著迷你郵差包，小翅膀裡緊握一枚小印章。牠們一心想把自己的印記蓋滿全球，成為稱霸世界的大老大。</p>" +
         "</article>" +
-        '<article class="intro-card intro-penduin">' +
-          '<div class="intro-figure" aria-hidden="true"></div>' +
-          "<div>" +
-            '<p class="inner-label">創作者</p>' +
-            "<h3>" + keepName("雪兒（Snowie）") + "</h3>" +
-            "<p>來到" + keepName("雪鎮郵局") +
-              "的創作者，也是" + keepName("胖墩") +
-              "最親密的共謀伙伴。每一位" + keepName("雪兒（Snowie）") +
-              "都會擁有一隻專屬的" + keepName("胖墩") +
-              "，陪著牠把喜歡的事物與影響力散播到世界各地，蓋下更多印章。將來還能親手幫牠換上各式裝扮，打造獨一無二的造型。</p>" +
-          "</div>" +
+        '<article class="intro-card">' +
+          '<p class="inner-label">創作者</p>' +
+          "<h3>" + keepName("雪兒（Snowie）") + "</h3>" +
+          "<p>來到" + keepName("雪鎮郵局") +
+            "的創作者，也是" + keepName("胖墩") +
+            "最親密的共謀伙伴。每一位" + keepName("雪兒（Snowie）") +
+            "都會擁有一隻專屬的" + keepName("胖墩") +
+            "，陪著牠把喜歡的事物與影響力散播到世界各地，蓋下更多印章。將來還能親手幫牠換上各式裝扮，打造獨一無二的造型。</p>" +
         "</article>" +
       "</section>"
     );
@@ -336,7 +352,8 @@
         "<p>" + keepName("雪兒（Snowie）") +
           "可以接受已核實商家私下發出的贈品、贊助與合作邀請，並在期限內完成。商家通過員工核實後，才能邀請" +
           keepName("雪兒（Snowie）") +
-          "。活動不公開報名。</p>" +
+          "。私人邀請不公開報名。已核實商家的贈品可在" + keepName("冰原選物") + "報名。</p>" +
+        '<p><a href="#/giveaways">前往冰原選物</a></p>' +
         "<p>能發出邀請的商家都經過員工查看。這個標記只代表身分經過核對，不代表平台保證贈品品質或寄達。</p>" +
         '<p class="quiet">每位' + keepName("雪兒（Snowie）") +
           "目前使用同一套預設" + keepName("胖墩（PenDuin）") +
@@ -402,8 +419,109 @@
         "<li>Snowie 在邀請匣回覆。檔案審核中可以閱讀邀請，但不能接受。</li>" +
         "<li>接受後在期限內提交貼文連結或文字說明。商家確認完成。</li>" +
         "<li>私訊用來談合作，不能取代活動上的數量、條件與期限。</li>" +
+        "<li>已核實商家的贈品會列在" + keepName("冰原選物") + "。雪兒可搜尋、排序並報名。截止後不再列出。名額滿了仍會列出，並以紅色顯示例如 10/10。</li>" +
         "</ol>" +
         "<p>追蹤人數由 Snowie 自填，未經平台即時同步。平台核實商家身分，不擔保包裹與商品。贈品與邀請對商家維持免費。第一版先用網頁，沒有 App。</p>"
+    );
+  }
+
+  function contactPage() {
+    shell(
+      "<h2>聯絡我們</h2>" +
+        "<p>這是示範網站。合作、核實與贈品問題請先看使用說明，再用示範帳號走一遍流程。</p>" +
+        "<p>示範聯絡信箱：hello@snowpost.sample。這不是正式收信信箱。</p>" +
+        '<p><a href="#/guide">使用說明</a></p>'
+    );
+  }
+
+  function shopPage(merchantId) {
+    var merchant = SnowStore.merchantOf(merchantId);
+    if (!merchant || !SnowStore.merchantVerified(merchantId)) {
+      shell("<h2>商家檔案</h2>" + emptyState("找不到這位已核實商家。"));
+      return;
+    }
+    var goods = (SnowStore.data().giveaways || []).filter(function (item) { return item.merchantId === merchantId; });
+    shell(
+      "<h2>商家檔案</h2>" +
+        '<div class="shop-head">' +
+          (merchant.image
+            ? '<img class="shop-image" src="' + esc(merchant.image) + '?v=nav-giveaway" alt="' + esc(merchant.brandName) + '">'
+            : '<div class="shop-image shop-fallback" aria-hidden="true"></div>') +
+          "<div>" +
+            "<p><strong>" + esc(merchant.brandName) + "</strong> · 已核實</p>" +
+            "<p>類別：" + esc(merchant.category || "未填類別") + "</p>" +
+            "<p>負責人：" + esc(merchant.ownerName || "—") + "</p>" +
+            "<p>對外帳號：" + esc(merchant.publicAccount || "—") + "</p>" +
+          "</div>" +
+        "</div>" +
+        "<p>" + esc(merchant.intro || merchant.note || "尚無商家介紹。") + "</p>" +
+        "<p>核實只代表身分經過查看，不代表平台保證商品或寄達。</p>" +
+        "<h3>示範樣品</h3>" +
+        (goods.length
+          ? '<div class="goods-grid">' + goods.map(function (item) {
+              return (
+                '<article class="goods-card">' +
+                  '<img src="' + esc(item.image) + '?v=nav-giveaway" alt="' + esc(item.item) + '">' +
+                  "<p>" + esc(item.item) + "</p>" +
+                "</article>"
+              );
+            }).join("") + "</div>"
+          : "<p>目前沒有公開樣品。</p>")
+    );
+  }
+
+  function giveawayPage() {
+    var params = new URLSearchParams((location.hash.split("?")[1] || ""));
+    var query = String(params.get("q") || "").trim();
+    var sort = params.get("sort") || "deadline";
+    var user = SnowStore.currentUser();
+    var rows = SnowStore.listGiveaways().filter(function (item) {
+      if (!query) return true;
+      var merchant = SnowStore.merchantOf(item.merchantId) || {};
+      var hay = (item.item + " " + item.note + " " + (merchant.brandName || "")).toLowerCase();
+      return hay.indexOf(query.toLowerCase()) !== -1;
+    });
+    rows.sort(function (a, b) {
+      if (sort === "slots") return (b.slots - b.count) - (a.slots - a.count) || a.item.localeCompare(b.item, "zh-Hant");
+      if (sort === "name") return a.item.localeCompare(b.item, "zh-Hant");
+      return a.deadline.localeCompare(b.deadline) || a.item.localeCompare(b.item, "zh-Hant");
+    });
+    shell(
+      "<h2>" + keepName("冰原選物") + "</h2>" +
+        "<p>這裡列出已核實商家的贈品。每場都有報名截止日，截止後不再顯示。名額會即時更新。</p>" +
+        '<form class="stack giveaway-tools" data-form="giveaway-search">' +
+          field("搜尋", "q", query, "search", 'placeholder="贈品或商家"') +
+          '<label>排序<select name="sort">' +
+            '<option value="deadline"' + (sort === "deadline" ? " selected" : "") + ">截止日期由近到遠</option>" +
+            '<option value="slots"' + (sort === "slots" ? " selected" : "") + ">剩餘名額由多到少</option>" +
+            '<option value="name"' + (sort === "name" ? " selected" : "") + ">名稱</option>" +
+          "</select></label>" +
+          '<button class="btn" type="submit">搜尋</button>' +
+        "</form>" +
+        (rows.length ? rows.map(function (item) {
+          var merchant = SnowStore.merchantOf(item.merchantId);
+          var signed = user && item.signups.indexOf(user.id) !== -1;
+          var countClass = item.full ? "slot-count is-full" : "slot-count";
+          var action = "";
+          if (!user) action = '<p><a href="#/login">登入後報名</a></p>';
+          else if (user.role !== "snowie") action = "<p>請用雪兒帳號報名。</p>";
+          else if (signed) action = "<p>你已報名。</p>";
+          else if (item.full) action = "<p>名額已滿。</p>";
+          else action = '<button class="btn" type="button" data-action="signup-giveaway" data-id="' + esc(item.id) + '">報名</button>';
+          return (
+            '<article class="card giveaway-card">' +
+              '<img class="goods-thumb" src="' + esc(item.image) + '?v=nav-giveaway" alt="' + esc(item.item) + '">' +
+              "<div>" +
+                "<h3>" + esc(item.item) + "</h3>" +
+                "<p>" + merchantLink(merchant) + " · 已核實</p>" +
+                "<p>報名截止 " + esc(item.deadline) + "</p>" +
+                '<p class="' + countClass + '">' + esc(item.count) + "/" + esc(item.slots) + "</p>" +
+                "<p>" + esc(item.note) + "</p>" +
+                action +
+              "</div>" +
+            "</article>"
+          );
+        }).join("") : emptyState("沒有符合的贈品。"))
     );
   }
 
@@ -477,7 +595,7 @@
     var invites = SnowStore.visibleInvitesForSnowie(user.id);
     shell(
       "<h2>邀請匣</h2>" +
-        "<p>這裡只列出已核實商家私下發給你的邀請。沒有公開活動牆，也不能自己報名。</p>" +
+        "<p>這裡只列出已核實商家私下發給你的邀請。贈品報名請到" + keepName("冰原選物") + "。</p>" +
         (p.reviewStatus !== "approved" ? "<p>檔案仍在審核或未通過。你可以閱讀邀請，但不能接受。</p>" : "") +
         (invites.length
           ? invites.map(inviteCard).join("")
@@ -489,7 +607,7 @@
     var campaign = SnowStore.campaignOf(invite.campaignId);
     var merchant = SnowStore.merchantOf(invite.merchantId);
     return (
-      '<article class="card"><h3>' + esc(merchant.brandName) + " · 已核實</h3>" +
+      '<article class="card"><h3>' + merchantLink(merchant) + " · 已核實</h3>" +
       "<p>" + esc(campaign.type) + " · " + esc(campaign.item) + "</p>" +
       "<p>狀態：" + esc(inviteLabels[invite.status] || invite.status) + " · 截止 " + esc(campaign.endDate) + "</p>" +
       '<p><a href="#/snowie/invites/' + esc(invite.id) + '">查看邀請</a></p></article>'
@@ -512,7 +630,7 @@
     var canAccept = profile.reviewStatus === "approved" && (invite.status === "sent" || invite.status === "read");
     shell(
       "<h2>邀請詳情</h2>" +
-        "<p>品牌：" + esc(merchant.brandName) + " · 已核實</p>" +
+        "<p>品牌：" + merchantLink(merchant) + " · 已核實</p>" +
         "<p>核實只代表身分經過查看，不代表平台保證商品或寄達。</p>" +
         "<p>類型：" + esc(campaign.type) + "</p>" +
         "<p>品項與數量：" + esc(campaign.item) + " · " + esc(campaign.quantity) + "</p>" +
@@ -545,7 +663,7 @@
           var merchant = SnowStore.merchantOf(collab.merchantId);
           return (
             '<article class="card"><h3>' + esc(campaign.item) + "</h3>" +
-            "<p>" + esc(merchant.brandName) + " · " + esc(collabLabels[collab.status] || collab.status) + "</p>" +
+            "<p>" + merchantLink(merchant) + " · " + esc(collabLabels[collab.status] || collab.status) + "</p>" +
             "<p>期限 " + esc(campaign.endDate) + "</p>" +
             (collab.proof ? "<p>已提交：" + esc(collab.proof) + "</p>" : "") +
             (collab.merchantNote ? "<p>商家退回：" + esc(collab.merchantNote) + "</p>" : "") +
@@ -961,6 +1079,9 @@
     if (path === "/login") return authPage("login");
     if (path === "/register") return authPage("register");
     if (path === "/guide") return guidePage();
+    if (path === "/contact") return contactPage();
+    if (path === "/giveaways") return giveawayPage();
+    if (parts[0] === "shops" && parts[1]) return shopPage(parts[1]);
     if (path === "/snowie/setup") return snowieSetup();
     if (path === "/snowie/profile") return snowieProfile();
     if (path === "/snowie/invites") return snowieInvites();
@@ -1052,6 +1173,10 @@
         go("/merchant/find?q=" + encodeURIComponent(data.get("q") || ""));
         return;
       }
+      if (form.dataset.form === "giveaway-search") {
+        go("/giveaways?q=" + encodeURIComponent(data.get("q") || "") + "&sort=" + encodeURIComponent(data.get("sort") || "deadline"));
+        return;
+      }
       if (form.dataset.form === "invite") {
         var ids = data.getAll("snowie");
         SnowStore.sendInvites(data.get("campaignId"), ids, data.get("emails"), data.get("message"));
@@ -1106,6 +1231,19 @@
     if (!button) return;
     var action = button.getAttribute("data-action");
     try {
+      if (action === "toggle-menu") {
+        var menu = document.getElementById("site-menu");
+        var open = button.getAttribute("aria-expanded") === "true";
+        button.setAttribute("aria-expanded", open ? "false" : "true");
+        if (menu) menu.hidden = open;
+        return;
+      }
+      if (action === "signup-giveaway") {
+        SnowStore.signupGiveaway(button.getAttribute("data-id"));
+        setFlash("已報名，名額已更新。");
+        render();
+        return;
+      }
       if (action === "logout") {
         SnowStore.logout();
         go("/");
@@ -1161,6 +1299,32 @@
       setFlash(error.message || "無法完成。");
       render();
     }
+  });
+
+  document.addEventListener("change", function (event) {
+    var select = event.target;
+    if (!(select instanceof HTMLSelectElement) || select.name !== "sort") return;
+    var form = select.form;
+    if (!form || form.dataset.form !== "giveaway-search") return;
+    var data = new FormData(form);
+    go("/giveaways?q=" + encodeURIComponent(data.get("q") || "") + "&sort=" + encodeURIComponent(data.get("sort") || "deadline"));
+  });
+
+  document.addEventListener("click", function (event) {
+    var menu = document.getElementById("site-menu");
+    var toggle = document.querySelector(".menu-btn");
+    if (!menu || menu.hidden || !toggle) return;
+    if (event.target.closest(".menu-wrap")) return;
+    menu.hidden = true;
+    toggle.setAttribute("aria-expanded", "false");
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape") return;
+    var menu = document.getElementById("site-menu");
+    var toggle = document.querySelector(".menu-btn");
+    if (!menu || menu.hidden || !toggle) return;
+    menu.hidden = true;
+    toggle.setAttribute("aria-expanded", "false");
   });
 
   window.addEventListener("hashchange", render);

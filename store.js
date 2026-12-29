@@ -52,11 +52,14 @@
       merchants: [
         {
           userId: "u-brand",
-          brandName: "冰原選物",
+          brandName: "霜岸衣選",
           ownerName: "林澄",
           contact: "brand@snowpost.sample",
-          publicAccount: "https://instagram.com/icefield.select",
-          note: "選物店，公開帳號可對上品牌名。",
+          publicAccount: "https://instagram.com/frostshore.cloth",
+          note: "冬季衣著店，公開帳號可對上品牌名。",
+          category: "冬季衣著",
+          image: "merchant-frostshore.jpg",
+          intro: "霜岸衣選做圍巾、帽子與輕便衣物，樣品只用於示範。",
           status: "approved",
           reason: "",
         },
@@ -177,7 +180,7 @@
         {
           id: "n-1",
           userId: "u-snowie",
-          text: "冰原選物邀請你參加「羊毛圍巾」贈品活動。",
+          text: "霜岸衣選邀請你參加「羊毛圍巾」贈品活動。",
           read: false,
           at: "2026-12-28T04:00:00.000Z",
           href: "#/snowie/invites/i-scarf",
@@ -209,13 +212,83 @@
         },
       ],
       mailLog: [],
+      giveaways: sampleGiveaways(),
     };
+  }
+
+  function sampleGiveaways() {
+    return [
+      {
+        id: "g-scarf",
+        merchantId: "u-brand",
+        item: "羊毛圍巾",
+        image: "goods-scarf.jpg",
+        slots: 10,
+        seedCount: 7,
+        deadline: "2027-01-20",
+        note: "冬季羊毛圍巾一條，示範贈品。",
+        signups: [],
+      },
+      {
+        id: "g-yoga",
+        merchantId: "u-brand",
+        item: "瑜珈服一套",
+        image: "goods-yoga.jpg",
+        slots: 10,
+        seedCount: 10,
+        deadline: "2027-02-15",
+        note: "瑜珈上衣、長褲與瑜珈墊，示範贈品。",
+        signups: [],
+      },
+      {
+        id: "g-beanie",
+        merchantId: "u-brand",
+        item: "雪絨毛帽",
+        image: "goods-beanie.jpg",
+        slots: 8,
+        seedCount: 3,
+        deadline: "2026-12-15",
+        note: "報名已截止的示範贈品。",
+        signups: [],
+      },
+      {
+        id: "g-unverified",
+        merchantId: "u-brand-new",
+        item: "未核實試用品",
+        image: "goods-beanie.jpg",
+        slots: 5,
+        seedCount: 1,
+        deadline: "2027-03-01",
+        note: "未核實商家的贈品不應公開。",
+        signups: [],
+      },
+    ];
+  }
+
+  function migrate(data) {
+    if (!data || typeof data !== "object") return seed();
+    var fresh = seed();
+    if (!Array.isArray(data.giveaways) || !data.giveaways.length) data.giveaways = fresh.giveaways;
+    (data.merchants || []).forEach(function (merchant) {
+      if (merchant.userId !== "u-brand") return;
+      if (!merchant.brandName || merchant.brandName === "冰原選物") merchant.brandName = "霜岸衣選";
+      if (merchant.publicAccount === "https://instagram.com/icefield.select") {
+        merchant.publicAccount = "https://instagram.com/frostshore.cloth";
+      }
+      merchant.category = merchant.category || "冬季衣著";
+      merchant.image = merchant.image || "merchant-frostshore.jpg";
+      merchant.intro = merchant.intro || "霜岸衣選做圍巾、帽子與輕便衣物，樣品只用於示範。";
+    });
+    (data.notifications || []).forEach(function (item) {
+      if (item.text) item.text = item.text.replace(/冰原選物/g, "霜岸衣選");
+    });
+    return data;
   }
 
   function load() {
     try {
       var raw = localStorage.getItem(KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) return migrate(JSON.parse(raw));
     } catch (e) {}
     var data = seed();
     save(data);
@@ -352,6 +425,9 @@
         note: "",
         status: "draft",
         reason: "",
+        category: "",
+        image: "",
+        intro: "",
       });
     }
     db.invites.forEach(function (invite) {
@@ -803,6 +879,54 @@
     persist();
   }
 
+  function giveawayOf(id) {
+    return (db.giveaways || []).find(function (item) { return item.id === id; }) || null;
+  }
+
+  function giveawayCount(giveaway) {
+    var signups = giveaway.signups || [];
+    return Math.min(Number(giveaway.slots) || 0, (Number(giveaway.seedCount) || 0) + signups.length);
+  }
+
+  function listGiveaways() {
+    var day = today();
+    return (db.giveaways || []).filter(function (giveaway) {
+      return merchantVerified(giveaway.merchantId) && giveaway.deadline >= day;
+    }).map(function (giveaway) {
+      return {
+        id: giveaway.id,
+        merchantId: giveaway.merchantId,
+        item: giveaway.item,
+        image: giveaway.image,
+        slots: giveaway.slots,
+        deadline: giveaway.deadline,
+        note: giveaway.note,
+        count: giveawayCount(giveaway),
+        full: giveawayCount(giveaway) >= giveaway.slots,
+        signedUp: false,
+        signups: giveaway.signups || [],
+      };
+    });
+  }
+
+  function signupGiveaway(id) {
+    var user = requireUser();
+    if (user.role !== "snowie") throw new Error("只有雪兒能報名贈品。");
+    var profile = profileOf(user.id);
+    if (!profileComplete(profile)) throw new Error("建檔完成後才能報名。");
+    if (profile.reviewStatus !== "approved") throw new Error("檔案審核通過後才能報名。");
+    var giveaway = giveawayOf(id);
+    if (!giveaway || !merchantVerified(giveaway.merchantId)) throw new Error("找不到這場贈品。");
+    if (giveaway.deadline < today()) throw new Error("報名已截止。");
+    giveaway.signups = giveaway.signups || [];
+    if (giveaway.signups.indexOf(user.id) !== -1) throw new Error("你已報名這場贈品。");
+    if (giveawayCount(giveaway) >= giveaway.slots) throw new Error("名額已滿。");
+    giveaway.signups.push(user.id);
+    notify(user.id, "你已報名「" + giveaway.item + "」。", "#/giveaways");
+    persist();
+    return giveawayCount(giveaway);
+  }
+
   function recentBrands(snowieUserId) {
     return db.collabs
       .filter(function (collab) { return collab.snowieUserId === snowieUserId && collab.status === "confirmed"; })
@@ -855,5 +979,9 @@
     flagCampaign: flagCampaign,
     markNotificationsRead: markNotificationsRead,
     recentBrands: recentBrands,
+    giveawayOf: giveawayOf,
+    giveawayCount: giveawayCount,
+    listGiveaways: listGiveaways,
+    signupGiveaway: signupGiveaway,
   };
 })(window);

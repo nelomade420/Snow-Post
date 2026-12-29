@@ -324,10 +324,11 @@ body.cover-mode .theme-switch {
 
 .topbar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 0.75rem 1rem;
-  padding: max(0.85rem, env(safe-area-inset-top)) 1rem 0.85rem;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: max(0.55rem, env(safe-area-inset-top)) 0.75rem 0.55rem;
   border-bottom: 1px solid var(--line);
   background: color-mix(in srgb, var(--bg) 82%, transparent);
 }
@@ -335,12 +336,23 @@ body.cover-mode .theme-switch {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
+  min-width: 0;
   font-family: var(--font-en);
-  font-size: 1.35rem;
-  letter-spacing: 0.08em;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
   color: var(--ink);
   text-decoration: none;
+}
+
+.brand .post-logo {
+  width: 2.15rem;
+  flex: none;
+}
+
+.brand span {
+  white-space: nowrap;
 }
 
 .topnav {
@@ -370,8 +382,66 @@ body.cover-mode .theme-switch {
 .top-actions {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.15rem;
   margin-left: auto;
+  flex: none;
+}
+
+.menu-wrap {
+  position: relative;
+}
+
+.menu-btn {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.28rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.7rem 0.65rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.menu-btn span {
+  display: block;
+  height: 2px;
+  background: var(--ink);
+}
+
+.menu-panel {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  min-width: 11.5rem;
+  padding: 0.4rem;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  box-shadow: 0 0.6rem 1.4rem rgba(12, 28, 44, 0.16);
+}
+
+.menu-panel[hidden] {
+  display: none;
+}
+
+.menu-panel a,
+.menu-logout {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.7rem;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .sample-banner,
@@ -414,6 +484,7 @@ body.cover-mode .theme-switch {
 .page p,
 .page li {
   line-height: 1.7;
+  overflow-wrap: anywhere;
 }
 
 .keep-name {
@@ -477,36 +548,66 @@ body.cover-mode .theme-switch {
   line-height: 1.85;
 }
 
-.intro-penduin {
+.penduin-pair {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.7rem;
+  margin: 0.35rem 0 0.7rem;
+}
+
+.penduin-art {
+  display: block;
+  width: 5.4rem;
+  height: auto;
+}
+
+.shop-head,
+.giveaway-card {
   display: flex;
   align-items: flex-start;
+  gap: 0.85rem;
+}
+
+.shop-image,
+.goods-thumb,
+.goods-card img {
+  display: block;
+  width: 5.6rem;
+  height: 5.6rem;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 70%, white);
+}
+
+.shop-fallback {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.goods-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
   gap: 0.8rem;
 }
 
-.intro-penduin .penguin,
-.intro-figure {
-  width: 3.6rem;
-  flex: none;
-  margin-top: 0.15rem;
+.goods-card p {
+  margin: 0.35rem 0 0;
 }
 
-.pixel-pair {
-  display: flex;
-  gap: 0.25rem;
-  flex: none;
+.slot-count {
+  font-weight: 600;
 }
 
-.pixel-penduin {
-  display: block;
-  width: 4.75rem;
-  height: auto;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-  image-rendering: -moz-crisp-edges;
+.slot-count.is-full {
+  color: #b42318;
 }
 
-.intro-figure {
-  min-height: 3.6rem;
+html[data-theme="deep"] .slot-count.is-full {
+  color: #ff8d82;
+}
+
+.giveaway-card h3,
+.giveaway-card p {
+  margin-top: 0;
 }
 
 .quiet {
@@ -720,15 +821,14 @@ button.btn {
   font-size: 0.9rem;
 }
 
-@media (max-width: 720px) {
-  .topbar {
-    align-items: flex-start;
+@media (max-width: 420px) {
+  .brand {
+    font-size: 0.92rem;
+    letter-spacing: 0.08em;
   }
 
-  .top-actions {
-    width: 100%;
-    margin-left: 0;
-    justify-content: space-between;
+  .topbar .theme-switch {
+    gap: 0.15rem;
   }
 }
 
