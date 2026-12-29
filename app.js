@@ -38,7 +38,7 @@
     open: "可接案",
     paused: "暫停",
   };
-  var ASSET = "names-nolash";
+  var ASSET = "home-roles-guest";
 
   function esc(value) {
     return String(value == null ? "" : value)
@@ -424,10 +424,12 @@
         '<p class="quiet">每位' + keepName("雪兒") +
           "目前使用同一套預設" + keepName("胖墩") +
           "。工作頁以邀請、期限與核實為主。</p>" +
-        '<div class="entry-row">' +
-        '<a class="btn" href="#/register?role=snowie">我是 Snowie</a>' +
-        '<a class="btn" href="#/register?role=merchant">我是商家</a>' +
-        "</div>" +
+        (user
+          ? ""
+          : '<div class="entry-row">' +
+            '<a class="btn" href="#/register?role=snowie">我是 Snowie</a>' +
+            '<a class="btn" href="#/register?role=merchant">我是商家</a>' +
+            "</div>") +
         (user
           ? '<p><a href="' + homeFor(user) + '">回到我的工作頁</a></p>'
           : '<p><a href="#/login">已有帳號，前往登入</a></p>') +
