@@ -34,6 +34,11 @@
     approved: "可接案",
     rejected: "已退回",
   };
+  var collabStatusLabels = {
+    open: "可接案",
+    paused: "暫停",
+  };
+  var ASSET = "profile-status1";
 
   function esc(value) {
     return String(value == null ? "" : value)
@@ -81,13 +86,68 @@
     return '<p class="sample-banner">示範資料：帳號與合作紀錄只存在這台裝置的瀏覽器，不是正式上線資料。可用「重設示範資料」還原。</p>';
   }
 
+  function penguinFile(kind) {
+    return kind === "female" || kind === "bow" ? "penduin-female.png" : "penduin-stamp.png";
+  }
+
+  function penguinKind(profile) {
+    return profile && profile.gender === "male" ? "male" : "female";
+  }
+
   function penguin(kind, size) {
-    var file = kind === "bow" ? "penduin-bow.png" : "penduin-stamp.png";
+    var file = penguinFile(kind);
     var cls = "penguin" + (size ? " penguin-" + size : "");
     var alt = size === "avatar" || size === "cover" ? "預設胖墩 PenDuin" : "";
     return (
-      '<img class="' + cls + '" src="' + file + '?v=penduin" alt="' + alt + '" width="96" height="92">'
+      '<img class="' + cls + '" src="' + file + "?v=" + ASSET + '" alt="' + alt + '" width="96" height="92">'
     );
+  }
+
+  function instagramId(value) {
+    var raw = String(value || "").trim().replace(/^@/, "");
+    if (!raw) return "";
+    var match = raw.match(/instagram\.com\/([^/?#]+)/i);
+    if (match) return decodeURIComponent(match[1]);
+    if (/^https?:/i.test(raw)) return "";
+    return raw.replace(/\/$/, "");
+  }
+
+  function instagramLink(value) {
+    var id = instagramId(value);
+    if (!id) return esc(value || "—");
+    return (
+      '<a class="ig-link" href="https://www.instagram.com/' +
+      encodeURIComponent(id) +
+      '/" target="_blank" rel="noopener noreferrer">@' +
+      esc(id) +
+      "</a>"
+    );
+  }
+
+  function snowieLink(profile) {
+    if (!profile || !SnowStore.profileComplete(profile)) return esc((profile && (profile.nickname || profile.handle)) || "");
+    return '<a href="#/snowies/' + esc(profile.userId) + '">' + esc(profile.nickname || profile.handle) + "</a>";
+  }
+
+  function campaignImage(campaign) {
+    if (!campaign) return "";
+    if (campaign.image) return campaign.image;
+    var giveaway = (SnowStore.data().giveaways || []).find(function (item) {
+      return item.merchantId === campaign.merchantId && item.item === campaign.item && item.image;
+    });
+    if (giveaway) return giveaway.image;
+    var merchant = SnowStore.merchantOf(campaign.merchantId);
+    return (merchant && merchant.image) || "";
+  }
+
+  function inviteThumb(campaign) {
+    var src = campaignImage(campaign);
+    if (!src) return '<div class="goods-thumb shop-fallback" aria-hidden="true"></div>';
+    return '<img class="goods-thumb" src="' + esc(src) + "?v=" + ASSET + '" alt="' + esc(campaign.item) + '">';
+  }
+
+  function collabLabel(profile) {
+    return collabStatusLabels[profile && profile.collabStatus] || "暫停";
   }
 
   function emptyState(text) {
@@ -230,16 +290,16 @@
   }
 
   function illustratedPenguin(kind) {
-    var file = kind === "female" ? "penduin-bow.png" : "penduin-stamp.png";
+    var file = penguinFile(kind);
     var alt = kind === "female" ? "女胖墩" : "男胖墩";
-    return '<img class="penduin-art" src="' + file + '?v=penduin-beside" alt="' + alt + '" width="96" height="92">';
+    return '<img class="penduin-art" src="' + file + "?v=" + ASSET + '" alt="' + alt + '" width="96" height="92">';
   }
 
   function coverPage() {
     shell(
       '<main class="cover">' +
         '<div class="mark">' + postLogo() + "</div>" +
-        "<h1>Snow Post</h1>" +
+        "<h1>SNOWPOST</h1>" +
         '<p class="zh-title">雪中送信</p>' +
         '<p class="tagline">一站式品牌合作平台</p>' +
         '<p class="cover-entry"><a href="#/home">進入平台</a></p>' +
@@ -398,7 +458,7 @@
     var params = new URLSearchParams(location.hash.split("?")[1] || "");
     var role = params.get("role") === "merchant" ? "merchant" : "snowie";
     shell(
-      '<div class="page-mascot">' + penguin(role === "merchant" ? "stamp" : "bow", "page") + "</div>" +
+      '<div class="page-mascot">' + penguin(role === "merchant" ? "male" : "female", "page") + "</div>" +
         "<h2>" + (mode === "login" ? "登入" : "註冊") + "</h2>" +
         "<p>同一電子郵件只綁一個身分。第一版使用電子郵件與密碼，不做社群一鍵登入。</p>" +
         '<form class="stack" data-form="' + mode + '">' +
@@ -447,13 +507,13 @@
       "<h2>商家檔案</h2>" +
         '<div class="shop-head">' +
           (merchant.image
-            ? '<img class="shop-image" src="' + esc(merchant.image) + '?v=penduin-beside" alt="' + esc(merchant.brandName) + '">'
+            ? '<img class="shop-image" src="' + esc(merchant.image) + "?v=" + ASSET + '" alt="' + esc(merchant.brandName) + '">'
             : '<div class="shop-image shop-fallback" aria-hidden="true"></div>') +
           "<div>" +
             "<p><strong>" + esc(merchant.brandName) + "</strong> · 已核實</p>" +
             "<p>類別：" + esc(merchant.category || "未填類別") + "</p>" +
             "<p>負責人：" + esc(merchant.ownerName || "—") + "</p>" +
-            '<p class="shop-account">對外帳號：' + esc(merchant.publicAccount || "—") + "</p>" +
+            '<p class="shop-account">對外帳號：' + instagramLink(merchant.publicAccount) + "</p>" +
           "</div>" +
         "</div>" +
         "<p>" + esc(merchant.intro || merchant.note || "尚無商家介紹。") + "</p>" +
@@ -463,7 +523,7 @@
           ? '<div class="goods-grid">' + goods.map(function (item) {
               return (
                 '<article class="goods-card">' +
-                  '<img src="' + esc(item.image) + '?v=penduin-beside" alt="' + esc(item.item) + '">' +
+                  '<img src="' + esc(item.image) + "?v=" + ASSET + '" alt="' + esc(item.item) + '">' +
                   "<p>" + esc(item.item) + "</p>" +
                 "</article>"
               );
@@ -512,7 +572,7 @@
           else action = '<button class="btn" type="button" data-action="signup-giveaway" data-id="' + esc(item.id) + '">報名</button>';
           return (
             '<article class="card giveaway-card">' +
-              '<img class="goods-thumb" src="' + esc(item.image) + '?v=penduin-beside" alt="' + esc(item.item) + '">' +
+              '<img class="goods-thumb" src="' + esc(item.image) + "?v=" + ASSET + '" alt="' + esc(item.item) + '">' +
               "<div>" +
                 "<h3>" + esc(item.item) + "</h3>" +
                 "<p>" + merchantLink(merchant) + " · 已核實</p>" +
@@ -549,7 +609,7 @@
     if (!user) return;
     var p = SnowStore.profileOf(user.id);
     shell(
-      '<div class="page-mascot">' + penguin("bow", "page") + "</div>" +
+      '<div class="page-mascot">' + penguin(penguinKind(p), "page") + "</div>" +
         "<h2>Snowie 建檔</h2>" +
         "<p>Instagram 必須是公開帳。送出後由員工抽查帳名與頁面是否相符。追蹤人數為自填，未經平台即時同步。合作領域可選填。</p>" +
         (p.reviewNote ? '<p class="flash">' + esc(p.reviewNote) + "</p>" : "") +
@@ -559,6 +619,11 @@
         field("公開 Instagram", "instagram", p.instagram, "text", "required") +
         field("追蹤人數（自填）", "followers", p.followers, "number", "required min='0'") +
         field("自我介紹", "bio", p.bio, "textarea", "required") +
+        '<label>性別<select name="gender" required>' +
+          '<option value="">請選擇</option>' +
+          '<option value="female"' + (p.gender === "female" ? " selected" : "") + ">女</option>" +
+          '<option value="male"' + (p.gender === "male" ? " selected" : "") + ">男</option>" +
+        "</select></label>" +
         field("合作領域（選填）", "field", p.field) +
         '<button class="btn" type="submit">送出檔案</button></form>'
     );
@@ -575,14 +640,60 @@
     var brands = SnowStore.recentBrands(user.id);
     shell(
       "<h2>我的檔案</h2>" +
-        '<div class="profile-head">' + penguin("bow", "avatar") + "<div><strong>" + esc(p.nickname) + "</strong><p>預設胖墩 · PenDuin</p></div></div>" +
-        "<p>狀態：" + esc(reviewStatus[p.reviewStatus] || p.reviewStatus) + " · 合作：" + (p.collabStatus === "open" ? "可接案" : "暫停") + "</p>" +
-        "<p>帳號 " + esc(p.handle) + " · Instagram @" + esc(p.instagram) + "</p>" +
+        '<div class="profile-head">' + penguin(penguinKind(p), "avatar") + "<div><strong>" + esc(p.nickname) + "</strong><p>預設胖墩 · PenDuin</p></div></div>" +
+        '<form class="stack status-form" data-form="snowie-status">' +
+          '<label>狀態<select name="reviewStatus">' +
+            ["pending", "approved", "rejected"].map(function (key) {
+              return '<option value="' + key + '"' + (p.reviewStatus === key ? " selected" : "") + ">" + reviewStatus[key] + "</option>";
+            }).join("") +
+          "</select></label>" +
+          '<label>合作<select name="collabStatus">' +
+            ["open", "paused"].map(function (key) {
+              return '<option value="' + key + '"' + (p.collabStatus === key ? " selected" : "") + ">" + collabStatusLabels[key] + "</option>";
+            }).join("") +
+          "</select></label>" +
+          '<button class="btn" type="submit">儲存</button>' +
+        "</form>" +
+        "<p>帳號 " + esc(p.handle) + " · Instagram " + instagramLink(p.instagram) + "</p>" +
         "<p>追蹤人數 " + esc(p.followers) + "（自填，未經平台即時同步）</p>" +
         "<p>" + esc(p.bio) + "</p>" +
         (p.field ? "<p>合作領域：" + esc(p.field) + "</p>" : "") +
         "<p>近期合作品牌：" + (brands.length ? esc(brands.join("、")) : "尚無，或商家選擇完成後不公開") + "</p>" +
         '<p><a href="#/snowie/setup">修改檔案</a></p>'
+    );
+  }
+
+  function snowiePublicProfile(userId) {
+    var viewer = SnowStore.currentUser();
+    if (!viewer) {
+      go("/login");
+      return;
+    }
+    var profile = SnowStore.profileOf(userId);
+    if (!profile || !SnowStore.profileComplete(profile)) {
+      shell("<h2>Snowie 檔案</h2>" + emptyState("找不到這位已建檔的 Snowie。"));
+      return;
+    }
+    if (viewer.role === "snowie" && viewer.id === userId) {
+      go("/snowie/profile");
+      return;
+    }
+    if (viewer.role !== "merchant" && viewer.role !== "staff" && viewer.id !== userId) {
+      shell("<h2>Snowie 檔案</h2>" + emptyState("請用商家帳號查看 Snowie 檔案。"));
+      return;
+    }
+    var brands = SnowStore.recentBrands(userId);
+    shell(
+      "<h2>Snowie 檔案</h2>" +
+        '<div class="profile-head">' + penguin(penguinKind(profile), "avatar") +
+          "<div><strong>" + esc(profile.nickname) + "</strong><p>預設胖墩 · PenDuin</p></div></div>" +
+        "<p>狀態：" + esc(reviewStatus[profile.reviewStatus] || profile.reviewStatus) + "</p>" +
+        "<p>合作：" + esc(collabLabel(profile)) + "</p>" +
+        "<p>帳號 " + esc(profile.handle) + " · Instagram " + instagramLink(profile.instagram) + "</p>" +
+        "<p>追蹤人數 " + esc(profile.followers) + "（自填，未經平台即時同步）</p>" +
+        "<p>" + esc(profile.bio) + "</p>" +
+        (profile.field ? "<p>合作領域：" + esc(profile.field) + "</p>" : "") +
+        "<p>近期合作品牌：" + (brands.length ? esc(brands.join("、")) : "尚無，或商家選擇完成後不公開") + "</p>"
     );
   }
 
@@ -609,10 +720,11 @@
     var campaign = SnowStore.campaignOf(invite.campaignId);
     var merchant = SnowStore.merchantOf(invite.merchantId);
     return (
-      '<article class="card"><h3>' + merchantLink(merchant) + " · 已核實</h3>" +
+      '<article class="card invite-card">' + inviteThumb(campaign) +
+      "<div><h3>" + merchantLink(merchant) + " · 已核實</h3>" +
       "<p>" + esc(campaign.type) + " · " + esc(campaign.item) + "</p>" +
       "<p>狀態：" + esc(inviteLabels[invite.status] || invite.status) + " · 截止 " + esc(campaign.endDate) + "</p>" +
-      '<p><a href="#/snowie/invites/' + esc(invite.id) + '">查看邀請</a></p></article>'
+      '<p><a href="#/snowie/invites/' + esc(invite.id) + '">查看邀請</a></p></div></article>'
     );
   }
 
@@ -632,10 +744,11 @@
     var canAccept = profile.reviewStatus === "approved" && (invite.status === "sent" || invite.status === "read");
     shell(
       "<h2>邀請詳情</h2>" +
-        "<p>品牌：" + merchantLink(merchant) + " · 已核實</p>" +
-        "<p>核實只代表身分經過查看，不代表平台保證商品或寄達。</p>" +
+        '<div class="invite-card">' + inviteThumb(campaign) +
+        "<div><p>品牌：" + merchantLink(merchant) + " · 已核實</p>" +
         "<p>類型：" + esc(campaign.type) + "</p>" +
-        "<p>品項與數量：" + esc(campaign.item) + " · " + esc(campaign.quantity) + "</p>" +
+        "<p>品項與數量：" + esc(campaign.item) + " · " + esc(campaign.quantity) + "</p></div></div>" +
+        "<p>核實只代表身分經過查看，不代表平台保證商品或寄達。</p>" +
         "<p>條件：" + esc(campaign.conditions) + "</p>" +
         "<p>要完成的事：" + esc(campaign.requirements) + "</p>" +
         "<p>期限：" + esc(campaign.startDate) + " 至 " + esc(campaign.endDate) + "</p>" +
@@ -801,12 +914,13 @@
           var campaign = SnowStore.campaignOf(collab.campaignId);
           var profile = SnowStore.profileOf(collab.snowieUserId);
           return (
-            '<article class="card"><p>' + esc(profile.nickname) + " · " + esc(campaign.item) + "</p>" +
+            '<article class="card invite-card">' + inviteThumb(campaign) +
+            "<div><p>" + snowieLink(profile) + " · " + esc(campaign.item) + "</p>" +
             "<p>" + esc(collab.proof) + "</p>" +
             '<button class="btn" data-action="confirm-collab" data-id="' + esc(collab.id) + '">確認完成</button>' +
             '<form class="stack" data-form="return-collab" data-id="' + esc(collab.id) + '">' +
             field("退回原因", "note", "", "text", "required") +
-            '<button class="btn secondary" type="submit">退回並說明還缺什麼</button></form></article>'
+            '<button class="btn secondary" type="submit">退回並說明還缺什麼</button></form></div></article>'
           );
         }).join("") : emptyState("沒有待確認的完成說明。"))
     );
@@ -877,7 +991,8 @@
     var invites = SnowStore.data().invites.filter(function (item) { return item.campaignId === id; });
     shell(
       "<h2>" + esc(campaign.item) + "</h2>" +
-        "<p>" + esc(campaign.type) + " · 數量 " + esc(campaign.quantity) + " · " + (campaign.status === "published" ? "已發布" : "草稿") + "</p>" +
+        '<div class="invite-card">' + inviteThumb(campaign) +
+        "<div><p>" + esc(campaign.type) + " · 數量 " + esc(campaign.quantity) + " · " + (campaign.status === "published" ? "已發布" : "草稿") + "</p></div></div>" +
         "<p>條件：" + esc(campaign.conditions) + "</p>" +
         "<p>完成要求：" + esc(campaign.requirements) + "</p>" +
         "<p>期限：" + esc(campaign.startDate) + " 至 " + esc(campaign.endDate) + "</p>" +
@@ -888,14 +1003,15 @@
         "<h3>邀請名單</h3>" +
         (invites.length ? invites.map(function (invite) {
           var profile = invite.snowieUserId ? SnowStore.profileOf(invite.snowieUserId) : null;
-          var name = profile && SnowStore.profileComplete(profile) ? profile.nickname : invite.email + "（尚未完成建檔，不顯示追蹤人數）";
+          var name = profile && SnowStore.profileComplete(profile) ? snowieLink(profile) : esc(invite.email) + "（尚未完成建檔，不顯示追蹤人數）";
           return (
-            '<article class="card"><p>' + esc(name) + " · " + esc(inviteLabels[invite.status] || invite.status) + "</p>" +
+            '<article class="card invite-card">' + inviteThumb(campaign) +
+            "<div><p>" + name + " · " + esc(inviteLabels[invite.status] || invite.status) + "</p>" +
             (invite.declineReason ? "<p>婉拒原因：" + esc(invite.declineReason) + "</p>" : "") +
             (user.role === "merchant" && (invite.status === "sent" || invite.status === "read")
               ? '<button class="btn secondary" data-action="remind" data-id="' + esc(invite.id) + '">' + (invite.reminded ? "已提醒過" : "再提醒一次") + "</button>"
               : "") +
-            "</article>"
+            "</div></article>"
           );
         }).join("") : emptyState("還沒有邀請。"))
     );
@@ -919,8 +1035,8 @@
         (error ? '<p class="flash">' + esc(error) + "</p>" : "") +
         results.map(function (profile) {
           return (
-            '<article class="card"><div class="profile-head">' + penguin("bow", "avatar") +
-            "<div><strong>" + esc(profile.nickname) + "</strong><p>@" + esc(profile.instagram) + " · 預設胖墩</p></div></div>" +
+            '<article class="card"><div class="profile-head">' + penguin(penguinKind(profile), "avatar") +
+            "<div><strong>" + snowieLink(profile) + "</strong><p>" + instagramLink(profile.instagram) + " · 預設胖墩</p></div></div>" +
             "<p>追蹤人數 " + esc(profile.followers) + "（自填，未經平台即時同步）</p>" +
             "<p>" + esc(profile.bio) + "</p>" +
             '<div class="entry-row"><a class="btn" href="#/merchant/invite?snowie=' + esc(profile.userId) + '">邀請</a>' +
@@ -975,7 +1091,7 @@
         "<p>核實狀態：" + esc(merchantStatus[m.status] || m.status) + "</p>" +
         "<p>負責人：" + esc(m.ownerName || "—") + "</p>" +
         "<p>聯絡方式：" + esc(m.contact || "—") + "</p>" +
-        "<p>對外帳號：" + esc(m.publicAccount || "—") + "</p>" +
+        "<p>對外帳號：" + instagramLink(m.publicAccount) + "</p>" +
         "<p>受邀 Snowie 只看得到品牌名、核實標記與該次活動內容，看不到內部聯絡電話。</p>"
     );
   }
@@ -1084,6 +1200,7 @@
     if (path === "/contact") return contactPage();
     if (path === "/giveaways") return giveawayPage();
     if (parts[0] === "shops" && parts[1]) return shopPage(parts[1]);
+    if (parts[0] === "snowies" && parts[1]) return snowiePublicProfile(parts[1]);
     if (path === "/snowie/setup") return snowieSetup();
     if (path === "/snowie/profile") return snowieProfile();
     if (path === "/snowie/invites") return snowieInvites();
@@ -1134,9 +1251,19 @@
           followers: data.get("followers"),
           bio: data.get("bio"),
           field: data.get("field"),
+          gender: data.get("gender"),
         });
         setFlash("檔案已儲存。");
         go("/snowie/profile");
+        return;
+      }
+      if (form.dataset.form === "snowie-status") {
+        SnowStore.saveSnowieStatus({
+          reviewStatus: data.get("reviewStatus"),
+          collabStatus: data.get("collabStatus"),
+        });
+        setFlash("狀態與合作已更新。");
+        render();
         return;
       }
       if (form.dataset.form === "merchant-verify") {

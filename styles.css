@@ -202,11 +202,12 @@ html[data-theme="deep"] .paper {
 h1 {
   margin: 0;
   font-family: var(--font-en);
-  font-weight: 500;
-  font-size: clamp(2.55rem, 9vw, 4.15rem);
+  font-weight: 700;
+  font-size: clamp(2.15rem, 8vw, 3.4rem);
   letter-spacing: 0.12em;
   line-height: 1.05;
   padding-left: 0.12em;
+  text-transform: uppercase;
 }
 
 .zh-title {
@@ -257,6 +258,10 @@ body.cover-mode .theme-switch {
   gap: 0.7rem;
 }
 
+.topbar .theme-switch {
+  gap: 0;
+}
+
 .theme-dot {
   appearance: none;
   position: relative;
@@ -276,8 +281,8 @@ body.cover-mode .theme-switch {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 1.375rem;
-  height: 1.375rem;
+  width: 0.6875rem;
+  height: 0.6875rem;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   border: 1px solid rgba(28, 51, 72, 0.35);
@@ -382,7 +387,7 @@ body.cover-mode .theme-switch {
 .top-actions {
   display: flex;
   align-items: center;
-  gap: 0.15rem;
+  gap: 0;
   margin-left: auto;
   flex: none;
 }
@@ -549,29 +554,38 @@ body.cover-mode .theme-switch {
   line-height: 1.85;
 }
 
-.penduin-copy {
-  overflow: hidden;
+.penduin-copy p {
+  margin-top: 0.7rem;
 }
 
 .penduin-pair {
   display: flex;
-  float: left;
   align-items: flex-end;
-  gap: 0.45rem;
-  margin: 0.1rem 0.7rem 0.35rem 0;
+  gap: 0.7rem;
+  margin: 0.15rem 0 0;
 }
 
 .penduin-art {
   display: block;
-  width: clamp(3.7rem, 17vw, 5.4rem);
+  width: 5.4rem;
   height: auto;
 }
 
 .shop-head,
-.giveaway-card {
+.giveaway-card,
+.invite-card {
   display: flex;
   align-items: flex-start;
   gap: 0.85rem;
+}
+
+.invite-card h3,
+.invite-card p:first-child {
+  margin-top: 0;
+}
+
+.status-form {
+  margin: 0.9rem 0 1rem;
 }
 
 .shop-image,
@@ -839,7 +853,7 @@ button.btn {
   }
 
   .topbar .theme-switch {
-    gap: 0.15rem;
+    gap: 0;
   }
 }
 

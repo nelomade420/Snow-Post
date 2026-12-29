@@ -6,7 +6,7 @@
 
 The first screen keeps the quiet cover:
 
-- Snow Post
+- SNOWPOST
 - 雪中送信
 - 一站式品牌合作平台
 

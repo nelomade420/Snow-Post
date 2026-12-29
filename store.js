@@ -32,6 +32,7 @@
           followers: 12800,
           bio: "分享冬季穿搭與居家小物。",
           field: "穿搭",
+          gender: "female",
           reviewStatus: "approved",
           collabStatus: "open",
           reviewNote: "",
@@ -44,6 +45,7 @@
           followers: 3200,
           bio: "剛完成建檔，等待抽查。",
           field: "",
+          gender: "male",
           reviewStatus: "pending",
           collabStatus: "open",
           reviewNote: "",
@@ -86,6 +88,7 @@
           startDate: "2026-12-20",
           endDate: "2027-01-20",
           note: "寄送地址於接受後以私訊交換。平台不代寄。",
+          image: "goods-scarf.jpg",
           hideBrand: false,
           mustReturn: false,
           status: "published",
@@ -102,6 +105,7 @@
           startDate: "2026-12-01",
           endDate: "2026-12-15",
           note: "試用結束寄回。",
+          image: "goods-yoga.jpg",
           hideBrand: true,
           mustReturn: true,
           status: "published",
@@ -298,6 +302,19 @@
         item.text = item.text.replace("冰原選物", "霜岸衣選");
       }
     });
+    (data.profiles || []).forEach(function (profile) {
+      if (profile.gender === "male" || profile.gender === "female") return;
+      profile.gender = profile.userId === "u-snowie-review" ? "male" : "female";
+    });
+    (data.campaigns || []).forEach(function (campaign) {
+      if (campaign.image) return;
+      var match = (data.giveaways || []).find(function (item) {
+        return item.merchantId === campaign.merchantId && item.item === campaign.item && item.image;
+      });
+      if (match) campaign.image = match.image;
+      else if (campaign.item === "羊毛圍巾") campaign.image = "goods-scarf.jpg";
+      else if (campaign.item === "瑜珈服一套") campaign.image = "goods-yoga.jpg";
+    });
     return data;
   }
 
@@ -357,7 +374,8 @@
       profile.instagram &&
       String(profile.followers) !== "" &&
       profile.followers !== null &&
-      profile.bio
+      profile.bio &&
+      (profile.gender === "male" || profile.gender === "female")
     );
   }
 
@@ -427,6 +445,7 @@
         followers: "",
         bio: "",
         field: "",
+        gender: "",
         reviewStatus: "incomplete",
         collabStatus: "open",
         reviewNote: "",
@@ -483,6 +502,7 @@
     profile.followers = fields.followers === "" ? "" : Number(fields.followers);
     profile.bio = String(fields.bio || "").trim();
     profile.field = String(fields.field || "").trim();
+    profile.gender = fields.gender === "male" || fields.gender === "female" ? fields.gender : "";
     if (!profileComplete(profile)) {
       profile.reviewStatus = "incomplete";
     } else if (profile.reviewStatus === "incomplete" || profile.reviewStatus === "rejected" || igChanged) {
@@ -490,6 +510,25 @@
       profile.reviewNote = igChanged ? "Instagram 帳名已更改，需再經抽查。" : "";
       notify(user.id, "檔案已送出，狀態為資料審核中。通過前可以看邀請，但不能接受。", "#/snowie/profile");
     }
+    persist();
+    return profile;
+  }
+
+  function saveSnowieStatus(fields) {
+    var user = requireUser();
+    if (user.role !== "snowie") throw new Error("只有 Snowie 能更新這份檔案的狀態。");
+    var profile = profileOf(user.id);
+    if (!profileComplete(profile)) throw new Error("請先完成建檔。");
+    var nextReview = String(fields.reviewStatus || "");
+    var nextCollab = String(fields.collabStatus || "");
+    if (["pending", "approved", "rejected"].indexOf(nextReview) === -1) {
+      throw new Error("請選擇狀態。");
+    }
+    if (nextCollab !== "open" && nextCollab !== "paused") {
+      throw new Error("請選擇合作狀態。");
+    }
+    profile.reviewStatus = nextReview;
+    profile.collabStatus = nextCollab;
     persist();
     return profile;
   }
@@ -575,7 +614,12 @@
       note: String(fields.note || "").trim(),
       hideBrand: !!fields.hideBrand,
       mustReturn: !!fields.mustReturn,
+      image: "",
     };
+    var imageMatch = (db.giveaways || []).find(function (item) {
+      return item.merchantId === user.id && item.item === payload.item && item.image;
+    });
+    payload.image = (campaign && campaign.image) || (imageMatch && imageMatch.image) || merchant.image || "";
     if (!payload.type || !payload.item || !payload.quantity || !payload.conditions || !payload.requirements || !payload.startDate || !payload.endDate) {
       throw new Error("請填完類型、品項、數量、條件、完成要求與期限。");
     }
@@ -974,6 +1018,7 @@
     login: login,
     logout: logout,
     saveSnowieProfile: saveSnowieProfile,
+    saveSnowieStatus: saveSnowieStatus,
     saveMerchantVerification: saveMerchantVerification,
     staffDecideMerchant: staffDecideMerchant,
     staffDecideSnowie: staffDecideSnowie,
