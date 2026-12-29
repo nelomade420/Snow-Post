@@ -38,7 +38,7 @@
     open: "可接案",
     paused: "暫停",
   };
-  var ASSET = "profile-status1";
+  var ASSET = "male-nolash";
 
   function esc(value) {
     return String(value == null ? "" : value)
