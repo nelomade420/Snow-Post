@@ -38,7 +38,7 @@
     open: "可接案",
     paused: "暫停",
   };
-  var ASSET = "home-roles-guest";
+  var ASSET = "oracle-penduin";
 
   function esc(value) {
     return String(value == null ? "" : value)
@@ -167,6 +167,7 @@
     var links = [
       ["#/home", "首頁"],
       ["#/giveaways", "冰原選物"],
+      ["#/oracle", "胖墩占卜師"],
     ];
     if (!user) {
       links.push(["#/login", "登入"], ["#/register", "註冊"]);
@@ -317,7 +318,7 @@
   }
 
   function protectTerms(root) {
-    var terms = ["雪鎮郵局", "冰原選物", "霜岸衣選", "商家", "胖墩", "雪兒"];
+    var terms = ["胖墩占卜師", "雪鎮郵局", "冰原選物", "霜岸衣選", "商家", "胖墩", "雪兒"];
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode: function (node) {
         if (!node.nodeValue || !/[雪胖商]/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
@@ -1194,6 +1195,17 @@
     );
   }
 
+  function oraclePage() {
+    if (!window.SnowOracle) {
+      shell("<h2>胖墩占卜師</h2><p>牌庫打不開。</p>");
+      return;
+    }
+    SnowOracle.ensure(ASSET, function () {
+      if (route().split("?")[0] === "/oracle") shell(SnowOracle.pageHtml(ASSET));
+    });
+    shell(SnowOracle.pageHtml(ASSET));
+  }
+
   function render() {
     SnowStore.reload();
     var path = route().split("?")[0];
@@ -1205,6 +1217,7 @@
     if (path === "/guide") return guidePage();
     if (path === "/contact") return contactPage();
     if (path === "/giveaways") return giveawayPage();
+    if (path === "/oracle") return oraclePage();
     if (parts[0] === "shops" && parts[1]) return shopPage(parts[1]);
     if (parts[0] === "snowies" && parts[1]) return snowiePublicProfile(parts[1]);
     if (path === "/snowie/setup") return snowieSetup();
@@ -1366,6 +1379,11 @@
     if (!button) return;
     var action = button.getAttribute("data-action");
     try {
+      if (window.SnowOracle && action.indexOf("oracle-") === 0) {
+        SnowOracle.handle(action, button, document.getElementById("view"));
+        render();
+        return;
+      }
       if (action === "toggle-menu") {
         var menu = document.getElementById("site-menu");
         var open = button.getAttribute("aria-expanded") === "true";

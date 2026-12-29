@@ -864,6 +864,271 @@ button.btn {
   }
 }
 
+.oracle-hero {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0 0 1rem;
+}
+
+.oracle-mascot {
+  width: 7.2rem;
+  height: auto;
+  flex: 0 0 auto;
+}
+
+.oracle-hero h2,
+.oracle-card h3,
+.oracle-detail h3 {
+  margin: 0;
+}
+
+.oracle-hero p,
+.oracle-block p,
+.oracle-detail p {
+  margin: 0.35rem 0 0;
+}
+
+.oracle-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0 0 1rem;
+}
+
+.oracle-tab {
+  min-height: 2.75rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.oracle-tab.is-on {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.oracle-block {
+  margin: 0 0 1.2rem;
+}
+
+.oracle-question {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.8rem;
+}
+
+.oracle-question input {
+  min-height: 2.75rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 55%, white);
+  color: var(--ink);
+  font: inherit;
+}
+
+html[data-theme="deep"] .oracle-question input {
+  background: color-mix(in srgb, var(--bg) 70%, black);
+}
+
+.oracle-backs,
+.oracle-results,
+.oracle-deck,
+.oracle-guide {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.oracle-backs {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.oracle-results,
+.oracle-guide {
+  grid-template-columns: 1fr;
+}
+
+.oracle-deck {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.oracle-back {
+  aspect-ratio: 2 / 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  color: #e7eef6;
+  cursor: pointer;
+}
+
+.oracle-back-place { background: #1f4e6e; }
+.oracle-back-weather { background: #34406e; }
+.oracle-back-animal { background: #1f5a55; }
+
+.oracle-back-mark {
+  width: 62%;
+  height: auto;
+}
+
+.oracle-back span,
+.oracle-card h3,
+.oracle-detail h3,
+.oracle-en {
+  white-space: nowrap;
+}
+
+.oracle-card,
+.oracle-detail,
+.oracle-guide article,
+.oracle-combined {
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  padding: 0.75rem;
+  background: color-mix(in srgb, var(--bg) 72%, white);
+}
+
+html[data-theme="deep"] .oracle-card,
+html[data-theme="deep"] .oracle-detail,
+html[data-theme="deep"] .oracle-guide article,
+html[data-theme="deep"] .oracle-combined {
+  background: color-mix(in srgb, var(--bg) 78%, black);
+}
+
+.oracle-deck-card {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.oracle-card.is-open {
+  outline: 2px solid var(--ink);
+}
+
+.oracle-card-meta,
+.oracle-meter,
+.oracle-keys {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+}
+
+.oracle-scene {
+  margin: 0.45rem 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  aspect-ratio: 4 / 5;
+}
+
+.oracle-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.oracle-card h3,
+.oracle-en {
+  text-align: center;
+}
+
+.oracle-en {
+  margin: 0.15rem 0 0;
+  color: var(--ink-soft);
+  font-family: var(--font-en);
+  letter-spacing: 0.04em;
+}
+
+.oracle-meter {
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.oracle-pip {
+  width: 0.85rem;
+  height: 0.32rem;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.oracle-pip.is-on {
+  background: var(--ink);
+}
+
+.oracle-keys {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.oracle-keys span {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  white-space: nowrap;
+}
+
+.oracle-detail {
+  margin-top: 0.8rem;
+}
+
+.oracle-detail blockquote {
+  margin: 0.6rem 0 0;
+  padding: 0;
+}
+
+.oracle-lead {
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+
+.oracle-combined {
+  margin-top: 0.8rem;
+}
+
+@media (min-width: 800px) {
+  .oracle-results {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .oracle-deck {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .oracle-guide {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .oracle-mascot {
+    width: 8.4rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .oracle-backs {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .oracle-hero {
+    align-items: flex-start;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
