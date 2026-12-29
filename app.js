@@ -38,7 +38,7 @@
     open: "可接案",
     paused: "暫停",
   };
-  var ASSET = "oracle-penduin";
+  var ASSET = "guest-role-labels";
 
   function esc(value) {
     return String(value == null ? "" : value)
@@ -371,7 +371,7 @@
             '><span>我是雪兒</span></label>' +
           '<label class="role-btn"><input type="radio" name="role" value="merchant"' +
             (role === "merchant" ? " checked" : "") +
-            '><span>我是商戶</span></label>' +
+            '><span>我是商家</span></label>' +
         "</div></fieldset>"
     );
   }
@@ -428,7 +428,7 @@
         (user
           ? ""
           : '<div class="entry-row">' +
-            '<a class="btn" href="#/register?role=snowie">我是 Snowie</a>' +
+            '<a class="btn" href="#/register?role=snowie">我是雪兒</a>' +
             '<a class="btn" href="#/register?role=merchant">我是商家</a>' +
             "</div>") +
         (user
