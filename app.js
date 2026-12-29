@@ -38,7 +38,7 @@
     open: "可接案",
     paused: "暫停",
   };
-  var ASSET = "male-nolash";
+  var ASSET = "names-nolash";
 
   function esc(value) {
     return String(value == null ? "" : value)
@@ -97,7 +97,7 @@
   function penguin(kind, size) {
     var file = penguinFile(kind);
     var cls = "penguin" + (size ? " penguin-" + size : "");
-    var alt = size === "avatar" || size === "cover" ? "預設胖墩 PenDuin" : "";
+    var alt = size === "avatar" || size === "cover" ? "預設胖墩" : "";
     return (
       '<img class="' + cls + '" src="' + file + "?v=" + ASSET + '" alt="' + alt + '" width="96" height="92">'
     );
@@ -312,8 +312,12 @@
     return '<span class="keep-name">' + text + "</span>";
   }
 
+  function nameTitle(zh, en) {
+    return '<span class="keep-name">' + zh + ' <strong class="en-name">' + en + "</strong></span>";
+  }
+
   function protectTerms(root) {
-    var terms = ["雪兒（Snowie）", "胖墩（PenDuin）", "雪鎮郵局", "冰原選物", "霜岸衣選", "商家", "胖墩", "雪兒"];
+    var terms = ["雪鎮郵局", "冰原選物", "霜岸衣選", "商家", "胖墩", "雪兒"];
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode: function (node) {
         if (!node.nodeValue || !/[雪胖商]/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
@@ -363,10 +367,10 @@
         '<div class="role-choices">' +
           '<label class="role-btn"><input type="radio" name="role" value="snowie"' +
             (role === "snowie" ? " checked" : "") +
-            '><span>雪兒</span></label>' +
+            '><span>我是雪兒</span></label>' +
           '<label class="role-btn"><input type="radio" name="role" value="merchant"' +
             (role === "merchant" ? " checked" : "") +
-            '><span>商家</span></label>' +
+            '><span>我是商戶</span></label>' +
         "</div></fieldset>"
     );
   }
@@ -386,7 +390,7 @@
         "</article>" +
         '<article class="intro-card">' +
           '<p class="inner-label">郵差</p>' +
-          "<h3>" + keepName("胖墩（PenDuin）") + "</h3>" +
+          "<h3>" + nameTitle("胖墩", "PENDUIN") + "</h3>" +
           '<div class="penduin-copy">' +
             '<div class="penduin-pair">' + illustratedPenguin("male") + illustratedPenguin("female") + "</div>" +
             "<p>住在" + keepName("雪鎮郵局") +
@@ -395,10 +399,10 @@
         "</article>" +
         '<article class="intro-card">' +
           '<p class="inner-label">創作者</p>' +
-          "<h3>" + keepName("雪兒（Snowie）") + "</h3>" +
+          "<h3>" + nameTitle("雪兒", "SNOWIE") + "</h3>" +
           "<p>來到" + keepName("雪鎮郵局") +
             "的創作者，也是" + keepName("胖墩") +
-            "最親密的共謀伙伴。每一位" + keepName("雪兒（Snowie）") +
+            "最親密的共謀伙伴。每一位" + keepName("雪兒") +
             "都會擁有一隻專屬的" + keepName("胖墩") +
             "，陪著牠把喜歡的事物與影響力散播到世界各地，蓋下更多印章。將來還能親手幫牠換上各式裝扮，打造獨一無二的造型。</p>" +
         "</article>" +
@@ -411,14 +415,14 @@
     shell(
       introSection() +
         "<h2>合作怎麼進行</h2>" +
-        "<p>" + keepName("雪兒（Snowie）") +
+        "<p>" + keepName("雪兒") +
           "可以接受已核實商家私下發出的贈品、贊助與合作邀請，並在期限內完成。商家通過員工核實後，才能邀請" +
-          keepName("雪兒（Snowie）") +
+          keepName("雪兒") +
           "。私人邀請不公開報名。已核實商家的贈品可在" + keepName("冰原選物") + "報名。</p>" +
         '<p><a href="#/giveaways">前往冰原選物</a></p>' +
         "<p>能發出邀請的商家都經過員工查看。這個標記只代表身分經過核對，不代表平台保證贈品品質或寄達。</p>" +
-        '<p class="quiet">每位' + keepName("雪兒（Snowie）") +
-          "目前使用同一套預設" + keepName("胖墩（PenDuin）") +
+        '<p class="quiet">每位' + keepName("雪兒") +
+          "目前使用同一套預設" + keepName("胖墩") +
           "。工作頁以邀請、期限與核實為主。</p>" +
         '<div class="entry-row">' +
         '<a class="btn" href="#/register?role=snowie">我是 Snowie</a>' +
@@ -640,7 +644,7 @@
     var brands = SnowStore.recentBrands(user.id);
     shell(
       "<h2>我的檔案</h2>" +
-        '<div class="profile-head">' + penguin(penguinKind(p), "avatar") + "<div><strong>" + esc(p.nickname) + "</strong><p>預設胖墩 · PenDuin</p></div></div>" +
+        '<div class="profile-head">' + penguin(penguinKind(p), "avatar") + "<div><strong>" + esc(p.nickname) + "</strong><p>預設胖墩</p></div></div>" +
         '<form class="stack status-form" data-form="snowie-status">' +
           '<label>狀態<select name="reviewStatus">' +
             ["pending", "approved", "rejected"].map(function (key) {
@@ -686,7 +690,7 @@
     shell(
       "<h2>Snowie 檔案</h2>" +
         '<div class="profile-head">' + penguin(penguinKind(profile), "avatar") +
-          "<div><strong>" + esc(profile.nickname) + "</strong><p>預設胖墩 · PenDuin</p></div></div>" +
+          "<div><strong>" + esc(profile.nickname) + "</strong><p>預設胖墩</p></div></div>" +
         "<p>狀態：" + esc(reviewStatus[profile.reviewStatus] || profile.reviewStatus) + "</p>" +
         "<p>合作：" + esc(collabLabel(profile)) + "</p>" +
         "<p>帳號 " + esc(profile.handle) + " · Instagram " + instagramLink(profile.instagram) + "</p>" +

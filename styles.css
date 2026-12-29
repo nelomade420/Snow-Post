@@ -496,6 +496,13 @@ body.cover-mode .theme-switch {
   white-space: nowrap;
 }
 
+.en-name {
+  font-family: var(--font-en);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .intro {
   margin: 0 0 1.4rem;
 }
@@ -712,7 +719,7 @@ html[data-theme="deep"] .stack select {
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  min-width: 5.5rem;
+  min-width: 6.6rem;
   min-height: 2.75rem;
   padding: 0.45rem 1.1rem;
   border: 1px solid var(--ink);
