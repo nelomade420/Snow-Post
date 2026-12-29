@@ -232,7 +232,7 @@
   function illustratedPenguin(kind) {
     var file = kind === "female" ? "penduin-bow.png" : "penduin-stamp.png";
     var alt = kind === "female" ? "女胖墩" : "男胖墩";
-    return '<img class="penduin-art" src="' + file + '?v=nav-giveaway2" alt="' + alt + '" width="96" height="92">';
+    return '<img class="penduin-art" src="' + file + '?v=penduin-beside" alt="' + alt + '" width="96" height="92">';
   }
 
   function coverPage() {
@@ -327,9 +327,11 @@
         '<article class="intro-card">' +
           '<p class="inner-label">郵差</p>' +
           "<h3>" + keepName("胖墩（PenDuin）") + "</h3>" +
-          '<div class="penduin-pair">' + illustratedPenguin("male") + illustratedPenguin("female") + "</div>" +
-          "<p>住在" + keepName("雪鎮郵局") +
-            "裡的邪惡小企鵝，愛臭美，又野心勃勃。牠們圓滾滾的，總是掛著無害的微笑，斜背著迷你郵差包，小翅膀裡緊握一枚小印章。牠們一心想把自己的印記蓋滿全球，成為稱霸世界的大老大。</p>" +
+          '<div class="penduin-copy">' +
+            '<div class="penduin-pair">' + illustratedPenguin("male") + illustratedPenguin("female") + "</div>" +
+            "<p>住在" + keepName("雪鎮郵局") +
+              "裡的邪惡小企鵝，愛臭美，又野心勃勃。牠們圓滾滾的，總是掛著無害的微笑，斜背著迷你郵差包，小翅膀裡緊握一枚小印章。牠們一心想把自己的印記蓋滿全球，成為稱霸世界的大老大。</p>" +
+          "</div>" +
         "</article>" +
         '<article class="intro-card">' +
           '<p class="inner-label">創作者</p>' +
@@ -445,7 +447,7 @@
       "<h2>商家檔案</h2>" +
         '<div class="shop-head">' +
           (merchant.image
-            ? '<img class="shop-image" src="' + esc(merchant.image) + '?v=nav-giveaway2" alt="' + esc(merchant.brandName) + '">'
+            ? '<img class="shop-image" src="' + esc(merchant.image) + '?v=penduin-beside" alt="' + esc(merchant.brandName) + '">'
             : '<div class="shop-image shop-fallback" aria-hidden="true"></div>') +
           "<div>" +
             "<p><strong>" + esc(merchant.brandName) + "</strong> · 已核實</p>" +
@@ -461,7 +463,7 @@
           ? '<div class="goods-grid">' + goods.map(function (item) {
               return (
                 '<article class="goods-card">' +
-                  '<img src="' + esc(item.image) + '?v=nav-giveaway2" alt="' + esc(item.item) + '">' +
+                  '<img src="' + esc(item.image) + '?v=penduin-beside" alt="' + esc(item.item) + '">' +
                   "<p>" + esc(item.item) + "</p>" +
                 "</article>"
               );
@@ -510,7 +512,7 @@
           else action = '<button class="btn" type="button" data-action="signup-giveaway" data-id="' + esc(item.id) + '">報名</button>';
           return (
             '<article class="card giveaway-card">' +
-              '<img class="goods-thumb" src="' + esc(item.image) + '?v=nav-giveaway2" alt="' + esc(item.item) + '">' +
+              '<img class="goods-thumb" src="' + esc(item.image) + '?v=penduin-beside" alt="' + esc(item.item) + '">' +
               "<div>" +
                 "<h3>" + esc(item.item) + "</h3>" +
                 "<p>" + merchantLink(merchant) + " · 已核實</p>" +
