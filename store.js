@@ -241,6 +241,17 @@
         signups: [],
       },
       {
+        id: "g-gloves",
+        merchantId: "u-brand",
+        item: "雪松手套",
+        image: "goods-gloves.jpg",
+        slots: 6,
+        seedCount: 1,
+        deadline: "2027-03-10",
+        note: "針織手套一雙，示範贈品。",
+        signups: [],
+      },
+      {
         id: "g-beanie",
         merchantId: "u-brand",
         item: "雪絨毛帽",
@@ -269,6 +280,9 @@
     if (!data || typeof data !== "object") return seed();
     var fresh = seed();
     if (!Array.isArray(data.giveaways) || !data.giveaways.length) data.giveaways = fresh.giveaways;
+    fresh.giveaways.forEach(function (item) {
+      if (!data.giveaways.some(function (giveaway) { return giveaway.id === item.id; })) data.giveaways.push(item);
+    });
     (data.merchants || []).forEach(function (merchant) {
       if (merchant.userId !== "u-brand") return;
       if (!merchant.brandName || merchant.brandName === "冰原選物") merchant.brandName = "霜岸衣選";
@@ -280,7 +294,9 @@
       merchant.intro = merchant.intro || "霜岸衣選做圍巾、帽子與輕便衣物，樣品只用於示範。";
     });
     (data.notifications || []).forEach(function (item) {
-      if (item.text) item.text = item.text.replace(/冰原選物/g, "霜岸衣選");
+      if (item.text && item.text.indexOf("冰原選物邀請你") === 0) {
+        item.text = item.text.replace("冰原選物", "霜岸衣選");
+      }
     });
     return data;
   }

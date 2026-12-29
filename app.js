@@ -232,7 +232,7 @@
   function illustratedPenguin(kind) {
     var file = kind === "female" ? "penduin-bow.png" : "penduin-stamp.png";
     var alt = kind === "female" ? "女胖墩" : "男胖墩";
-    return '<img class="penduin-art" src="' + file + '?v=nav-giveaway" alt="' + alt + '" width="96" height="92">';
+    return '<img class="penduin-art" src="' + file + '?v=nav-giveaway2" alt="' + alt + '" width="96" height="92">';
   }
 
   function coverPage() {
@@ -445,13 +445,13 @@
       "<h2>商家檔案</h2>" +
         '<div class="shop-head">' +
           (merchant.image
-            ? '<img class="shop-image" src="' + esc(merchant.image) + '?v=nav-giveaway" alt="' + esc(merchant.brandName) + '">'
+            ? '<img class="shop-image" src="' + esc(merchant.image) + '?v=nav-giveaway2" alt="' + esc(merchant.brandName) + '">'
             : '<div class="shop-image shop-fallback" aria-hidden="true"></div>') +
           "<div>" +
             "<p><strong>" + esc(merchant.brandName) + "</strong> · 已核實</p>" +
             "<p>類別：" + esc(merchant.category || "未填類別") + "</p>" +
             "<p>負責人：" + esc(merchant.ownerName || "—") + "</p>" +
-            "<p>對外帳號：" + esc(merchant.publicAccount || "—") + "</p>" +
+            '<p class="shop-account">對外帳號：' + esc(merchant.publicAccount || "—") + "</p>" +
           "</div>" +
         "</div>" +
         "<p>" + esc(merchant.intro || merchant.note || "尚無商家介紹。") + "</p>" +
@@ -461,7 +461,7 @@
           ? '<div class="goods-grid">' + goods.map(function (item) {
               return (
                 '<article class="goods-card">' +
-                  '<img src="' + esc(item.image) + '?v=nav-giveaway" alt="' + esc(item.item) + '">' +
+                  '<img src="' + esc(item.image) + '?v=nav-giveaway2" alt="' + esc(item.item) + '">' +
                   "<p>" + esc(item.item) + "</p>" +
                 "</article>"
               );
@@ -510,7 +510,7 @@
           else action = '<button class="btn" type="button" data-action="signup-giveaway" data-id="' + esc(item.id) + '">報名</button>';
           return (
             '<article class="card giveaway-card">' +
-              '<img class="goods-thumb" src="' + esc(item.image) + '?v=nav-giveaway" alt="' + esc(item.item) + '">' +
+              '<img class="goods-thumb" src="' + esc(item.image) + '?v=nav-giveaway2" alt="' + esc(item.item) + '">' +
               "<div>" +
                 "<h3>" + esc(item.item) + "</h3>" +
                 "<p>" + merchantLink(merchant) + " · 已核實</p>" +

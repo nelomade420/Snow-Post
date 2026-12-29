@@ -583,6 +583,11 @@ body.cover-mode .theme-switch {
   background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
 
+.shop-account {
+  overflow-wrap: break-word;
+  word-break: break-all;
+}
+
 .goods-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
